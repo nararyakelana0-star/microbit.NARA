@@ -507,21 +507,7 @@ html[data-theme="dark"] .auth-tabs button.on{background:var(--surface-3)}
 .auth-msg.show{display:flex}
 .auth-msg.err{background:var(--err-soft);color:var(--err);border:1px solid rgba(240,67,60,.26)}
 .auth-msg.ok{background:var(--ok-soft);color:var(--ok);border:1px solid rgba(22,179,100,.26)}
-.auth-or{display:flex;align-items:center;gap:11px;margin:18px 0;color:var(--txt-3);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line)}
-.gbtn{
-  width:100%;height:44px;border-radius:12px;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  background:#fff;color:#1F1F1F;border:1px solid #DADCE0;
-  font-size:13.5px;font-weight:650;font-family:var(--ff);
-  transition:.2s var(--ease);
-}
-.gbtn:hover{background:#F7F8F8;box-shadow:0 2px 10px rgba(60,64,67,.22)}
-.gbtn:active{transform:scale(.985)}
-.gbtn svg{width:18px;height:18px;flex:none}
-#gsiHost{display:flex;justify-content:center;margin-bottom:10px}
-#gsiHost:empty{display:none}
-.auth-foot{margin-top:16px;text-align:center;font-size:12px;color:var(--txt-3);line-height:1.6}
+.auth-foot{margin-top:18px;text-align:center;font-size:12px;color:var(--txt-3);line-height:1.6}
 .auth-foot button{background:none;border:0;color:var(--brand);font-weight:700;cursor:pointer;font-size:12px}
 .auth-foot button:hover{text-decoration:underline}
 .auth-legal{margin-top:14px;text-align:center;font-size:10.5px;color:var(--txt-3);line-height:1.6}
@@ -1195,19 +1181,6 @@ html[data-theme="light"]{
       <button type="submit" class="btn btn-primary auth-btn" id="authSubmit" data-i18n="a_login">Masuk</button>
     </form>
 
-    <div class="auth-or" data-i18n="a_or">atau</div>
-
-    <div id="gsiHost"></div>
-    <button class="gbtn" id="googleBtn">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/>
-        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z"/>
-        <path fill="#FBBC05" d="M10.53 28.59A14.5 14.5 0 0 1 9.77 24c0-1.6.27-3.15.76-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.88.93 7.54 2.56 10.78l7.97-6.19Z"/>
-        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/>
-      </svg>
-      <span data-i18n="a_google">Lanjutkan dengan Google</span>
-    </button>
-
     <div class="auth-foot">
       <span id="authSwapTxt" data-i18n="a_no_acct">Belum punya akun?</span>
       <button type="button" id="authSwap" data-i18n="a_signup">Daftar</button>
@@ -1247,7 +1220,7 @@ html[data-theme="light"]{
         </div>
         <span class="acct-tag" id="acctTag">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg>
-          <span id="acctProv">Email</span>
+          <span id="acctProv" data-i18n="a_signed_in">Sudah masuk</span>
         </span>
         <button class="btn btn-ghost btn-sm" id="signOutBtn" data-i18n="a_signout">Keluar</button>
       </div>
@@ -2221,14 +2194,14 @@ Object.assign(I18N.id, {
   a_login_p:"Masuk untuk menyimpan preferensi dan menghubungkan papan micro:bit Anda.",
   a_signup_p:"Daftar sekali, lalu preferensi dan riwayat Anda tersimpan di perangkat ini.",
   a_name:"Nama lengkap", a_name_ph:"Nararya Kelana", a_email:"Email", a_email_ph:"nama@email.com",
-  a_pass:"Kata sandi", a_or:"atau", a_google:"Lanjutkan dengan Google",
+  a_pass:"Kata sandi",
   a_no_acct:"Belum punya akun?", a_have_acct:"Sudah punya akun?",
   a_legal:"Akun disimpan di perangkat ini saja — tidak ada data yang dikirim ke server.",
   a_err_name:"Nama tidak boleh kosong.", a_err_mail:"Format email tidak valid.",
   a_err_pass:"Kata sandi minimal 6 karakter.", a_err_exists:"Email ini sudah terdaftar. Silakan masuk.",
   a_err_none:"Akun tidak ditemukan. Daftar dulu, yuk.", a_err_wrong:"Kata sandi salah.",
   a_ok_signup:"Akun dibuat — selamat datang!", a_hi:"Halo",
-  a_bye:"Anda sudah keluar", a_gsi_off:"Google Sign-In tidak tersedia offline — memakai mode demo."
+  a_bye:"Anda sudah keluar", a_signed_in:"Sudah masuk"
 });
 Object.assign(I18N.en, {
   pad_idle:"idle", pad_run:"driving",
@@ -2242,14 +2215,14 @@ Object.assign(I18N.en, {
   a_login_p:"Sign in to keep your preferences and connect your micro:bit board.",
   a_signup_p:"Sign up once and your preferences stay saved on this device.",
   a_name:"Full name", a_name_ph:"Nararya Kelana", a_email:"Email", a_email_ph:"you@email.com",
-  a_pass:"Password", a_or:"or", a_google:"Continue with Google",
+  a_pass:"Password",
   a_no_acct:"No account yet?", a_have_acct:"Already have an account?",
   a_legal:"Accounts are stored on this device only — nothing is sent to a server.",
   a_err_name:"Please enter your name.", a_err_mail:"That email address looks invalid.",
   a_err_pass:"Password must be at least 6 characters.", a_err_exists:"That email is already registered. Please sign in.",
   a_err_none:"No account found. Sign up first.", a_err_wrong:"Wrong password.",
   a_ok_signup:"Account created — welcome!", a_hi:"Hi",
-  a_bye:"You have signed out", a_gsi_off:"Google Sign-In unavailable offline — using demo mode."
+  a_bye:"You have signed out", a_signed_in:"Signed in"
 });
 Object.assign(I18N.ja, {
   pad_idle:"停止中", pad_run:"走行中",
@@ -2263,14 +2236,14 @@ Object.assign(I18N.ja, {
   a_login_p:"ログインすると設定が保存され、micro:bit に接続できます。",
   a_signup_p:"一度登録すれば、設定はこの端末に保存されます。",
   a_name:"氏名", a_name_ph:"Nararya Kelana", a_email:"メール", a_email_ph:"you@email.com",
-  a_pass:"パスワード", a_or:"または", a_google:"Google で続行",
+  a_pass:"パスワード",
   a_no_acct:"アカウントをお持ちでない方", a_have_acct:"すでにアカウントをお持ちですか？",
   a_legal:"アカウントはこの端末にのみ保存され、サーバーには送信されません。",
   a_err_name:"名前を入力してください。", a_err_mail:"メールアドレスの形式が正しくありません。",
   a_err_pass:"パスワードは 6 文字以上にしてください。", a_err_exists:"このメールは登録済みです。ログインしてください。",
   a_err_none:"アカウントが見つかりません。先に登録してください。", a_err_wrong:"パスワードが違います。",
   a_ok_signup:"アカウントを作成しました。ようこそ！", a_hi:"こんにちは",
-  a_bye:"ログアウトしました", a_gsi_off:"オフラインのため Google ログインは利用できません — デモモードを使用します。"
+  a_bye:"ログアウトしました", a_signed_in:"ログイン中"
 });
 Object.assign(I18N.zh, {
   pad_idle:"待机", pad_run:"行驶中",
@@ -2284,14 +2257,14 @@ Object.assign(I18N.zh, {
   a_login_p:"登录以保存偏好设置并连接您的 micro:bit。",
   a_signup_p:"注册一次，偏好设置就会保存在此设备上。",
   a_name:"姓名", a_name_ph:"Nararya Kelana", a_email:"邮箱", a_email_ph:"you@email.com",
-  a_pass:"密码", a_or:"或", a_google:"使用 Google 继续",
+  a_pass:"密码",
   a_no_acct:"还没有账号？", a_have_acct:"已经有账号了？",
   a_legal:"账号仅保存在本设备，不会发送到服务器。",
   a_err_name:"请输入姓名。", a_err_mail:"邮箱格式无效。",
   a_err_pass:"密码至少 6 个字符。", a_err_exists:"该邮箱已注册，请直接登录。",
   a_err_none:"未找到账号，请先注册。", a_err_wrong:"密码错误。",
   a_ok_signup:"账号已创建 — 欢迎！", a_hi:"你好",
-  a_bye:"您已退出登录", a_gsi_off:"离线状态无法使用 Google 登录 — 已改用演示模式。"
+  a_bye:"您已退出登录", a_signed_in:"已登录"
 });
 Object.assign(I18N.es, {
   pad_idle:"en reposo", pad_run:"en marcha",
@@ -2305,14 +2278,14 @@ Object.assign(I18N.es, {
   a_login_p:"Inicia sesión para guardar tus preferencias y conectar tu micro:bit.",
   a_signup_p:"Regístrate una vez y tus preferencias quedarán en este dispositivo.",
   a_name:"Nombre completo", a_name_ph:"Nararya Kelana", a_email:"Correo", a_email_ph:"tu@email.com",
-  a_pass:"Contraseña", a_or:"o", a_google:"Continuar con Google",
+  a_pass:"Contraseña",
   a_no_acct:"¿Aún no tienes cuenta?", a_have_acct:"¿Ya tienes cuenta?",
   a_legal:"Las cuentas se guardan solo en este dispositivo; no se envía nada a un servidor.",
   a_err_name:"Escribe tu nombre.", a_err_mail:"Ese correo no parece válido.",
   a_err_pass:"La contraseña debe tener al menos 6 caracteres.", a_err_exists:"Ese correo ya está registrado. Inicia sesión.",
   a_err_none:"No se encontró la cuenta. Regístrate primero.", a_err_wrong:"Contraseña incorrecta.",
   a_ok_signup:"Cuenta creada: ¡bienvenido!", a_hi:"Hola",
-  a_bye:"Has cerrado sesión", a_gsi_off:"Google Sign-In no está disponible sin conexión: se usa el modo demo."
+  a_bye:"Has cerrado sesión", a_signed_in:"Sesión iniciada"
 });
 
 let lang = "id";
@@ -2453,7 +2426,6 @@ function setTheme(t){
   $("#selTheme").value = t;
   $('meta[name=theme-color]').content = t === "dark" ? "#0B0D10" : "#FFFFFF";
   redrawSparks();
-  if (window.AUTH) AUTH.retheme();
 }
 $("#themeBtn").onclick = () => setTheme(prefs.theme === "dark" ? "light" : "dark");
 $("#selTheme").onchange = e => setTheme(e.target.value);
@@ -3703,19 +3675,12 @@ return {init, refresh: () => { palette(); renderProg(); }, renderCode};
 window.renderCode = () => CODE.refresh();
 
 /* ============================================================
-   AUTH — email/password + Sign in with Google
-   Accounts live in localStorage (no backend). Google uses the real
-   Google Identity Services library when a client ID is configured and
-   the page is online; otherwise it falls back to a local demo account.
+   AUTH — email / password
+   Accounts live in localStorage (no backend, nothing leaves the device).
    ============================================================ */
 const AUTH = (() => {
   const UKEY = "iconnect.users";     // registered accounts
   const SKEY = "iconnect.session";   // signed-in user
-
-  /* Put your OAuth client ID here to enable real Google Sign-In.
-     Get one at https://console.cloud.google.com/apis/credentials
-     (Web application → Authorised JavaScript origins = this site's origin). */
-  const GOOGLE_CLIENT_ID = "";
 
   const read  = k => { try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } };
   const write = (k,v) => localStorage.setItem(k, JSON.stringify(v));
@@ -3744,13 +3709,7 @@ const AUTH = (() => {
 
   function paintAvatar(el, u){
     if (!el) return;
-    if (u && u.picture){
-      el.style.background = "url(" + u.picture + ") center/cover no-repeat";
-      el.textContent = "";
-    } else {
-      el.style.background = "";
-      el.textContent = initials(u && u.name);
-    }
+    el.textContent = initials(u && u.name);
   }
 
   function paintUser(){
@@ -3760,7 +3719,7 @@ const AUTH = (() => {
     $("#acctName").textContent  = (user.name || user.email || "").split(" ")[0];
     $("#acctName2").textContent = user.name || "—";
     $("#acctMail").textContent  = user.email || "—";
-    $("#acctProv").textContent  = user.provider === "google" ? "Google" : "Email";
+    $("#acctProv").textContent  = T("a_signed_in");
     paintAvatar($("#acctAv"),  user);
     paintAvatar($("#acctAv2"), user);
   }
@@ -3783,7 +3742,6 @@ const AUTH = (() => {
     box().classList.add("show");
     document.body.style.overflow = "hidden";
     setTab("login");
-    setTimeout(() => renderGoogle(), 60);
   }
   function hide(){
     box().classList.remove("show");
@@ -3798,7 +3756,7 @@ const AUTH = (() => {
     hide();
     if (greet){
       toast(T("a_hi") + ", " + (u.name || u.email).split(" ")[0] + "!", "ok");
-      log("Signed in as " + u.email + " (" + (u.provider || "email") + ")");
+      log("Signed in as " + u.email);
     }
   }
   function signOut(){
@@ -3827,79 +3785,16 @@ const AUTH = (() => {
 
     if (tab === "signup"){
       if (db[mail]) return msg(T("a_err_exists"));
-      db[mail] = {name, email:mail, pass:hash(pass), provider:"email", at:Date.now()};
+      db[mail] = {name, email:mail, pass:hash(pass), at:Date.now()};
       write(UKEY, db);
       msg(T("a_ok_signup"), "ok");
-      setTimeout(() => signIn({name, email:mail, provider:"email"}), 420);
+      setTimeout(() => signIn({name, email:mail}), 420);
     } else {
       const rec = db[mail];
       if (!rec) return msg(T("a_err_none"));
       if (rec.pass !== hash(pass)){ $("#auPass").closest(".fld").classList.add("bad"); return msg(T("a_err_wrong")); }
-      signIn({name:rec.name, email:rec.email, provider:"email"});
+      signIn({name:rec.name, email:rec.email});
     }
-  }
-
-  /* ---------- Google Sign-In ---------- */
-  const jwtPayload = t => {
-    try{
-      const p = t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
-      return JSON.parse(decodeURIComponent(escape(atob(p))));
-    }catch(e){ return null; }
-  };
-
-  function onGoogleCredential(res){
-    const p = jwtPayload(res.credential);
-    if (!p) return msg(T("a_err_mail"));
-    const db = users();
-    db[p.email] = {name:p.name, email:p.email, picture:p.picture, provider:"google", at:Date.now()};
-    write(UKEY, db);
-    signIn({name:p.name, email:p.email, picture:p.picture, provider:"google"});
-  }
-
-  let gsiReady = false;
-  function renderGoogle(){
-    if (!GOOGLE_CLIENT_ID || !window.google || !google.accounts || !google.accounts.id) return;
-    try{
-      if (!gsiReady){
-        google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID, callback:onGoogleCredential});
-        gsiReady = true;
-      }
-      const host = $("#gsiHost");
-      host.innerHTML = "";
-      google.accounts.id.renderButton(host, {
-        theme: prefs.theme === "dark" ? "filled_black" : "outline",
-        size:"large", shape:"pill", text:"continue_with", width:340
-      });
-      $("#googleBtn").classList.add("hide");   // real button replaces the mock
-    }catch(err){ log("GSI init failed: " + err.message, "err"); }
-  }
-
-  /* fallback used when no client ID is set or the GSI script is unreachable */
-  function googleFallback(){
-    if (GOOGLE_CLIENT_ID && window.google && google.accounts && google.accounts.id){
-      try{ google.accounts.id.prompt(); return; }catch(e){}
-    }
-    const mail = (prompt(T("a_google") + " — " + T("a_email"), "") || "").trim().toLowerCase();
-    if (!mail) return;
-    if (!validMail(mail)) return msg(T("a_err_mail"));
-    const db = users();
-    const name = (db[mail] && db[mail].name) || mail.split("@")[0].replace(/[._-]+/g," ")
-      .replace(/\b\w/g, c => c.toUpperCase());
-    db[mail] = {name, email:mail, provider:"google", at:Date.now()};
-    write(UKEY, db);
-    log("Google Sign-In (local demo) for " + mail);
-    signIn({name, email:mail, provider:"google"});
-  }
-
-  /* load the GSI library only when a client ID is configured */
-  function loadGsi(){
-    if (!GOOGLE_CLIENT_ID) return;
-    const s = document.createElement("script");
-    s.src = "https://accounts.google.com/gsi/client";
-    s.async = true; s.defer = true;
-    s.onload  = () => renderGoogle();
-    s.onerror = () => log("Google Identity Services could not be loaded", "err");
-    document.head.appendChild(s);
   }
 
   /* ---------- wiring ---------- */
@@ -3910,7 +3805,6 @@ const AUTH = (() => {
     $("#authForm").addEventListener("submit", submit);
     $$("#authTabs button").forEach(b => b.onclick = () => setTab(b.dataset.auth));
     $("#authSwap").onclick  = () => setTab(tab === "signup" ? "login" : "signup");
-    $("#googleBtn").onclick = googleFallback;
 
     $("#acctBtn").onclick = e => { e.stopPropagation(); $("#acctMenu").classList.toggle("show"); };
     $("#signOutBtn").onclick = signOut;
@@ -3919,11 +3813,10 @@ const AUTH = (() => {
     });
 
     paintUser();
-    loadGsi();
     if (!user) show(); else log("Session restored: " + user.email);
   }
 
-  return {init, show, signOut, get user(){ return user; }, retheme: renderGoogle, relang: () => { if (box().classList.contains("show")) setTab(tab); paintUser(); }};
+  return {init, show, signOut, get user(){ return user; }, relang: () => { if (box().classList.contains("show")) setTab(tab); paintUser(); }};
 })();
 window.AUTH = AUTH;   // top-level `const` is not a window property in classic scripts
 
