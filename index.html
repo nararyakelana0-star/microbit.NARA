@@ -499,6 +499,31 @@ html[data-theme="dark"] .auth-tabs button.on{background:var(--surface-3)}
 }
 .fld input:focus{border-color:var(--brand);background:var(--surface);box-shadow:0 0 0 3px var(--brand-soft)}
 .fld.bad input{border-color:var(--err);box-shadow:0 0 0 3px var(--err-soft)}
+
+/* ---- password field with show / hide toggle ---- */
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:46px}
+/* hide the browser's native reveal control so we only show ours */
+.pass-wrap input::-ms-reveal,.pass-wrap input::-ms-clear{display:none}
+.pass-eye{
+  position:absolute;top:50%;right:6px;transform:translateY(-50%);
+  width:32px;height:32px;border:0;border-radius:9px;cursor:pointer;
+  background:transparent;color:var(--txt-3);display:grid;place-items:center;
+  transition:.18s var(--ease);
+}
+.pass-eye:hover{color:var(--txt);background:var(--surface-3)}
+.pass-eye:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.pass-eye.on{color:var(--brand)}
+.pass-eye svg{width:17px;height:17px;grid-area:1/1;transition:opacity .18s var(--ease), transform .18s var(--ease)}
+.pass-eye .eye-off{opacity:0;transform:scale(.85)}
+.pass-eye.on .eye-open{opacity:0;transform:scale(.85)}
+.pass-eye.on .eye-off{opacity:1;transform:none}
+.caps-hint{
+  display:none;align-items:center;gap:5px;margin-top:6px;
+  font-size:11px;font-weight:650;color:var(--warn);
+}
+.caps-hint.show{display:flex}
+.caps-hint::before{content:"⇪";font-size:12px}
 .auth-btn{width:100%;height:44px;border-radius:12px;font-size:14px;margin-top:4px}
 .auth-msg{
   display:none;align-items:center;gap:8px;margin-bottom:12px;padding:10px 12px;border-radius:11px;
@@ -1176,7 +1201,14 @@ html[data-theme="light"]{
       </div>
       <div class="fld">
         <label for="auPass" data-i18n="a_pass">Kata sandi</label>
-        <input id="auPass" type="password" autocomplete="current-password" placeholder="••••••••">
+        <div class="pass-wrap">
+          <input id="auPass" type="password" autocomplete="current-password" placeholder="••••••••">
+          <button type="button" class="pass-eye" id="passEye" aria-label="Show password" aria-pressed="false" data-i18n-t="a_show">
+            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 6.2A9.9 9.9 0 0 1 12 6c6.4 0 10 7 10 7a17.7 17.7 0 0 1-3.3 4.2M6.6 6.9A17.6 17.6 0 0 0 2 13s3.6 7 10 7a9.8 9.8 0 0 0 4.6-1.1"/><path d="M9.9 10a3 3 0 0 0 4.2 4.2"/><path d="m3 3 18 18"/></svg>
+          </button>
+        </div>
+        <p class="caps-hint" id="capsHint" data-i18n="a_caps">Caps Lock aktif</p>
       </div>
       <button type="submit" class="btn btn-primary auth-btn" id="authSubmit" data-i18n="a_login">Masuk</button>
     </form>
@@ -2201,7 +2233,9 @@ Object.assign(I18N.id, {
   a_err_pass:"Kata sandi minimal 6 karakter.", a_err_exists:"Email ini sudah terdaftar. Silakan masuk.",
   a_err_none:"Akun tidak ditemukan. Daftar dulu, yuk.", a_err_wrong:"Kata sandi salah.",
   a_ok_signup:"Akun dibuat — selamat datang!", a_hi:"Halo",
-  a_bye:"Anda sudah keluar", a_signed_in:"Sudah masuk"
+  a_bye:"Anda sudah keluar", a_signed_in:"Sudah masuk",
+  a_show:"Tampilkan kata sandi", a_hide:"Sembunyikan kata sandi", a_caps:"Caps Lock aktif",
+  a_err_wrong_caps:"Kata sandi salah — Caps Lock sedang aktif."
 });
 Object.assign(I18N.en, {
   pad_idle:"idle", pad_run:"driving",
@@ -2222,7 +2256,9 @@ Object.assign(I18N.en, {
   a_err_pass:"Password must be at least 6 characters.", a_err_exists:"That email is already registered. Please sign in.",
   a_err_none:"No account found. Sign up first.", a_err_wrong:"Wrong password.",
   a_ok_signup:"Account created — welcome!", a_hi:"Hi",
-  a_bye:"You have signed out", a_signed_in:"Signed in"
+  a_bye:"You have signed out", a_signed_in:"Signed in",
+  a_show:"Show password", a_hide:"Hide password", a_caps:"Caps Lock is on",
+  a_err_wrong_caps:"Wrong password — Caps Lock is on."
 });
 Object.assign(I18N.ja, {
   pad_idle:"停止中", pad_run:"走行中",
@@ -2243,7 +2279,9 @@ Object.assign(I18N.ja, {
   a_err_pass:"パスワードは 6 文字以上にしてください。", a_err_exists:"このメールは登録済みです。ログインしてください。",
   a_err_none:"アカウントが見つかりません。先に登録してください。", a_err_wrong:"パスワードが違います。",
   a_ok_signup:"アカウントを作成しました。ようこそ！", a_hi:"こんにちは",
-  a_bye:"ログアウトしました", a_signed_in:"ログイン中"
+  a_bye:"ログアウトしました", a_signed_in:"ログイン中",
+  a_show:"パスワードを表示", a_hide:"パスワードを隠す", a_caps:"Caps Lock がオンです",
+  a_err_wrong_caps:"パスワードが違います — Caps Lock がオンです。"
 });
 Object.assign(I18N.zh, {
   pad_idle:"待机", pad_run:"行驶中",
@@ -2264,7 +2302,9 @@ Object.assign(I18N.zh, {
   a_err_pass:"密码至少 6 个字符。", a_err_exists:"该邮箱已注册，请直接登录。",
   a_err_none:"未找到账号，请先注册。", a_err_wrong:"密码错误。",
   a_ok_signup:"账号已创建 — 欢迎！", a_hi:"你好",
-  a_bye:"您已退出登录", a_signed_in:"已登录"
+  a_bye:"您已退出登录", a_signed_in:"已登录",
+  a_show:"显示密码", a_hide:"隐藏密码", a_caps:"Caps Lock 已开启",
+  a_err_wrong_caps:"密码错误 — Caps Lock 已开启。"
 });
 Object.assign(I18N.es, {
   pad_idle:"en reposo", pad_run:"en marcha",
@@ -2285,7 +2325,9 @@ Object.assign(I18N.es, {
   a_err_pass:"La contraseña debe tener al menos 6 caracteres.", a_err_exists:"Ese correo ya está registrado. Inicia sesión.",
   a_err_none:"No se encontró la cuenta. Regístrate primero.", a_err_wrong:"Contraseña incorrecta.",
   a_ok_signup:"Cuenta creada: ¡bienvenido!", a_hi:"Hola",
-  a_bye:"Has cerrado sesión", a_signed_in:"Sesión iniciada"
+  a_bye:"Has cerrado sesión", a_signed_in:"Sesión iniciada",
+  a_show:"Mostrar contraseña", a_hide:"Ocultar contraseña", a_caps:"Bloq Mayús activado",
+  a_err_wrong_caps:"Contraseña incorrecta: Bloq Mayús está activado."
 });
 
 let lang = "id";
@@ -3697,6 +3739,7 @@ const AUTH = (() => {
 
   let user = read(SKEY);
   let tab  = "login";
+  let capsOn = false;   // Caps Lock state, used to explain a failed sign-in
 
   /* ---------- UI helpers ---------- */
   const box = () => $("#auth");
@@ -3736,6 +3779,32 @@ const AUTH = (() => {
     $("#authSwap").textContent   = T(t === "signup" ? "a_login" : "a_signup");
     $("#auPass").autocomplete    = t === "signup" ? "new-password" : "current-password";
     $$(".fld").forEach(f => f.classList.remove("bad"));
+    showPass(false);                    // always start hidden when switching tabs
+  }
+
+  /* ---------- show / hide password ---------- */
+  function showPass(on){
+    const inp = $("#auPass"), eye = $("#passEye");
+    if (!inp || !eye) return;
+    inp.type = on ? "text" : "password";
+    eye.classList.toggle("on", on);
+    eye.setAttribute("aria-pressed", String(on));
+    eye.title = T(on ? "a_hide" : "a_show");
+    eye.setAttribute("aria-label", eye.title);
+  }
+  const togglePass = () => {
+    const on = $("#auPass").type === "password";
+    showPass(on);
+    /* keep the caret where it was so typing can continue uninterrupted */
+    const inp = $("#auPass"), end = inp.value.length;
+    inp.focus();
+    try{ inp.setSelectionRange(end, end); }catch(e){}
+  };
+
+  function checkCaps(e){
+    if (!e.getModifierState) return;
+    capsOn = e.getModifierState("CapsLock");
+    $("#capsHint").classList.toggle("show", capsOn && $("#auPass").value.length > 0);
   }
 
   function show(){
@@ -3753,6 +3822,9 @@ const AUTH = (() => {
     user = u;
     write(SKEY, u);
     paintUser();
+    showPass(false);
+    $("#auPass").value = "";            // don't keep the secret in the DOM
+    $("#capsHint").classList.remove("show");
     hide();
     if (greet){
       toast(T("a_hi") + ", " + (u.name || u.email).split(" ")[0] + "!", "ok");
@@ -3792,7 +3864,20 @@ const AUTH = (() => {
     } else {
       const rec = db[mail];
       if (!rec) return msg(T("a_err_none"));
-      if (rec.pass !== hash(pass)){ $("#auPass").closest(".fld").classList.add("bad"); return msg(T("a_err_wrong")); }
+      /* Legacy records (e.g. created before this account had a password) have no
+         `pass` field. Instead of rejecting them forever with "wrong password",
+         adopt the password typed here so the account becomes usable again. */
+      if (!rec.pass){
+        rec.pass = hash(pass);
+        db[mail] = rec;
+        write(UKEY, db);
+        log("Password set for legacy account " + mail);
+        return signIn({name:rec.name, email:rec.email});
+      }
+      if (rec.pass !== hash(pass)){
+        $("#auPass").closest(".fld").classList.add("bad");
+        return msg(capsOn ? T("a_err_wrong_caps") : T("a_err_wrong"));
+      }
       signIn({name:rec.name, email:rec.email});
     }
   }
@@ -3806,6 +3891,14 @@ const AUTH = (() => {
     $$("#authTabs button").forEach(b => b.onclick = () => setTab(b.dataset.auth));
     $("#authSwap").onclick  = () => setTab(tab === "signup" ? "login" : "signup");
 
+    $("#passEye").onclick = togglePass;
+    ["keyup","keydown"].forEach(ev => $("#auPass").addEventListener(ev, checkCaps));
+    $("#auPass").addEventListener("blur", () => $("#capsHint").classList.remove("show"));
+    /* never leave a password visible on screen after leaving the field */
+    $("#auPass").addEventListener("input", () => {
+      if (!$("#auPass").value) $("#capsHint").classList.remove("show");
+    });
+
     $("#acctBtn").onclick = e => { e.stopPropagation(); $("#acctMenu").classList.toggle("show"); };
     $("#signOutBtn").onclick = signOut;
     document.addEventListener("click", e => {
@@ -3816,7 +3909,12 @@ const AUTH = (() => {
     if (!user) show(); else log("Session restored: " + user.email);
   }
 
-  return {init, show, signOut, get user(){ return user; }, relang: () => { if (box().classList.contains("show")) setTab(tab); paintUser(); }};
+  return {init, show, signOut, get user(){ return user; },
+          relang: () => {
+            if (box().classList.contains("show")) setTab(tab);
+            showPass($("#auPass").type === "text");   // re-label the eye button
+            paintUser();
+          }};
 })();
 window.AUTH = AUTH;   // top-level `const` is not a window property in classic scripts
 
