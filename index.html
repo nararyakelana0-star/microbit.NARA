@@ -316,23 +316,247 @@ main{flex:1;padding:26px 22px 90px;max-width:1180px;width:100%;margin:0 auto}
 .bar>i{display:block;height:100%;border-radius:99px;background:var(--brand);width:0;transition:width .5s var(--ease-out)}
 
 /* ============================================================
-   D-PAD
+   D-PAD  (gamepad style)
    ============================================================ */
-.pad-layout{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.pad-layout{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+.dpad-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
 .dpad{
-  display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:9px;
+  --pad-size:236px;
+  position:relative;width:var(--pad-size);height:var(--pad-size);border-radius:50%;
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  gap:8px;padding:12px;
+  background:
+    radial-gradient(circle at 50% 18%, var(--brand-soft), transparent 62%),
+    var(--surface-2);
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05), var(--shadow);
+  touch-action:none;
 }
+/* rotating halo that lights up while a direction is held */
+.dpad::before{
+  content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none;
+  border:1.5px solid transparent;opacity:0;transition:opacity .25s var(--ease);
+}
+.dpad.live::before{opacity:1;border-color:var(--brand-line);box-shadow:0 0 34px var(--brand-soft)}
+.dpad.stopping::before{opacity:1;border-color:rgba(240,67,60,.34);box-shadow:0 0 30px var(--err-soft)}
+
 .pad{
-  border-radius:16px;background:var(--surface-2);border:1px solid var(--line);
+  position:relative;overflow:hidden;
+  background:var(--surface);border:1px solid var(--line);
   display:grid;place-items:center;cursor:pointer;color:var(--txt-2);
-  transition:.14s var(--ease);
+  transition:transform .13s var(--ease), background .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease), box-shadow .16s var(--ease);
+  touch-action:none;user-select:none;
 }
-.pad svg{width:21px;height:21px}
-.pad:hover{border-color:var(--brand-line);color:var(--brand);background:var(--brand-soft)}
-.pad:active,.pad.hit{background:var(--brand);border-color:var(--brand);color:#fff;transform:scale(.93);box-shadow:0 0 22px rgba(13,128,242,.45)}
-.pad.up{grid-area:1/2} .pad.left{grid-area:2/1} .pad.mid{grid-area:2/2} .pad.right{grid-area:2/3} .pad.down{grid-area:3/2}
-.pad.mid{background:var(--err-soft);color:var(--err);border-color:rgba(240,67,60,.24)}
-.pad.mid:active,.pad.mid.hit{background:var(--err);color:#fff;border-color:var(--err);box-shadow:0 0 22px rgba(240,67,60,.45)}
+.pad svg{width:22px;height:22px;transition:transform .13s var(--ease)}
+.pad::after{                       /* press ripple */
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(circle at center, rgba(255,255,255,.35), transparent 68%);
+  opacity:0;transform:scale(.4);transition:opacity .3s var(--ease), transform .3s var(--ease);
+}
+.pad:hover{border-color:var(--brand-line);color:var(--brand);background:var(--brand-soft);transform:translateY(-1px)}
+.pad.hit,.pad:active{
+  background:linear-gradient(160deg,var(--brand),var(--brand-600));
+  border-color:var(--brand);color:#fff;transform:scale(.94);
+  box-shadow:0 0 26px rgba(13,128,242,.5), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.pad.hit::after,.pad:active::after{opacity:.5;transform:scale(1)}
+.pad.hit svg{transform:scale(1.12)}
+.pad.up   {grid-area:1/2;border-radius:26px 26px 10px 10px}
+.pad.left {grid-area:2/1;border-radius:26px 10px 10px 26px}
+.pad.right{grid-area:2/3;border-radius:10px 26px 26px 10px}
+.pad.down {grid-area:3/2;border-radius:10px 10px 26px 26px}
+/* corner fillers keep the round silhouette clean */
+.dpad .corner{border-radius:50%;background:transparent;pointer-events:none}
+.dpad .corner:nth-of-type(1){grid-area:1/1} .dpad .corner:nth-of-type(2){grid-area:1/3}
+.dpad .corner:nth-of-type(3){grid-area:3/1} .dpad .corner:nth-of-type(4){grid-area:3/3}
+
+/* center core = STOP + live state read-out */
+.pad-core{
+  grid-area:2/2;position:relative;border-radius:50%;cursor:pointer;border:1px solid rgba(240,67,60,.28);
+  background:var(--err-soft);color:var(--err);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:10.5px;font-weight:800;letter-spacing:.1em;
+  transition:.16s var(--ease);overflow:hidden;
+}
+.pad-core small{font-size:8.5px;font-weight:700;letter-spacing:.08em;color:var(--txt-3);text-transform:uppercase}
+.pad-core:hover{background:rgba(240,67,60,.2)}
+.pad-core:active,.pad-core.hit{background:var(--err);color:#fff;transform:scale(.94);box-shadow:0 0 24px rgba(240,67,60,.5)}
+.pad-core:active small,.pad-core.hit small{color:rgba(255,255,255,.8)}
+.pad-core.live{background:var(--brand-soft);color:var(--brand);border-color:var(--brand-line)}
+.pad-core.live small{color:var(--brand)}
+/* soft pulse while the idle STOP heartbeat is running */
+.pad-core.beat::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  border:1.5px solid rgba(240,67,60,.5);animation:corePulse 1.6s var(--ease-out) infinite;
+}
+@keyframes corePulse{0%{transform:scale(.72);opacity:.85}100%{transform:scale(1);opacity:0}}
+
+.pad-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.pad-badge{
+  display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;border-radius:99px;
+  background:var(--surface-2);border:1px solid var(--line);
+  font-size:11px;font-weight:750;letter-spacing:.08em;color:var(--txt-3);text-transform:uppercase;
+  transition:.2s var(--ease);
+}
+.pad-badge i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.pad-badge.run{color:var(--brand);background:var(--brand-soft);border-color:var(--brand-line)}
+.pad-badge.stop{color:var(--err);background:var(--err-soft);border-color:rgba(240,67,60,.28)}
+.pad-keys{font-family:var(--fm);font-size:10.5px;color:var(--txt-3)}
+
+/* ============================================================
+   OUTPUT CONTROLS — lamp / fan / mode
+   ============================================================ */
+.out-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.out-item{
+  position:relative;overflow:hidden;
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--surface-2);padding:14px;
+  transition:.22s var(--ease);
+}
+.out-item::before{
+  content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s var(--ease);pointer-events:none;
+  background:radial-gradient(circle at 22% 0%, var(--out-glow,var(--brand-soft)), transparent 62%);
+}
+.out-item.on{border-color:var(--out-line,var(--brand-line))}
+.out-item.on::before{opacity:1}
+.out-top{position:relative;display:flex;align-items:center;gap:11px}
+.out-ic{
+  width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;
+  background:var(--surface-3);border:1px solid var(--line);color:var(--txt-3);
+  transition:.25s var(--ease);
+}
+.out-ic svg{width:19px;height:19px}
+.out-item.on .out-ic{background:var(--out-soft,var(--brand-soft));border-color:var(--out-line,var(--brand-line));color:var(--out-color,var(--brand))}
+.out-item.on.spin .out-ic svg{animation:fanSpin 1.1s linear infinite}
+@keyframes fanSpin{to{transform:rotate(360deg)}}
+.out-txt{min-width:0}
+.out-txt h4{font-size:13px;font-weight:700;letter-spacing:-.01em}
+.out-txt p{font-size:11.5px;color:var(--txt-3);margin-top:2px;font-weight:600}
+.out-item.on .out-txt p{color:var(--out-color,var(--brand))}
+.out-top .sw{margin-left:auto}
+.out-body{position:relative;margin-top:13px}
+.out-body .sld{margin-bottom:0}
+.out-seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.out-seg button{
+  height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);
+  font-size:11.5px;font-weight:700;color:var(--txt-3);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:.18s var(--ease);
+}
+.out-seg button svg{width:13px;height:13px}
+.out-seg button:hover{color:var(--txt);border-color:var(--line-strong)}
+.out-seg button.on{
+  background:var(--brand);border-color:var(--brand);color:#fff;
+  box-shadow:0 4px 14px rgba(13,128,242,.3);
+}
+.out-note{font-size:11px;color:var(--txt-3);margin-top:10px;line-height:1.5}
+.out-note code{font-family:var(--fm);color:var(--txt-2)}
+
+/* ============================================================
+   AUTH — login / sign up
+   ============================================================ */
+.auth{
+  position:fixed;inset:0;z-index:300;display:none;
+  align-items:center;justify-content:center;padding:22px;
+  background:var(--bg);overflow:auto;
+}
+.auth.show{display:flex;animation:panelIn .4s var(--ease-out)}
+.auth::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(var(--grid-dot) 1.4px, transparent 1.4px);
+  background-size:26px 26px;
+  mask-image:radial-gradient(ellipse 80% 70% at 50% 0%, #000 20%, transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 0%, #000 20%, transparent 100%);
+}
+.auth-card{
+  position:relative;width:100%;max-width:400px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);
+  padding:30px 28px 26px;box-shadow:var(--shadow-lg);
+}
+.auth-mark{
+  width:52px;height:52px;border-radius:17px;margin:0 auto 16px;display:grid;place-items:center;
+  background:var(--brand-soft);border:1px solid var(--brand-line);overflow:hidden;
+}
+.auth-mark img{width:34px;height:34px;display:block}
+.auth-card h2{text-align:center;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.auth-card .auth-sub{text-align:center;font-size:12.5px;color:var(--txt-2);margin-top:7px;line-height:1.6}
+.auth-tabs{
+  display:flex;gap:3px;padding:4px;margin:20px 0 18px;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:12px;
+}
+.auth-tabs button{
+  flex:1;height:32px;border:0;border-radius:9px;background:transparent;
+  font-size:12.5px;font-weight:700;color:var(--txt-3);cursor:pointer;transition:.2s var(--ease);
+}
+.auth-tabs button.on{background:var(--surface);color:var(--txt);box-shadow:var(--shadow)}
+html[data-theme="dark"] .auth-tabs button.on{background:var(--surface-3)}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:11.5px;font-weight:700;color:var(--txt-2);margin-bottom:6px}
+.fld input{
+  width:100%;height:42px;padding:0 13px;border-radius:11px;
+  background:var(--surface-2);border:1px solid var(--line);
+  font-size:13.5px;outline:none;transition:.2s var(--ease);
+}
+.fld input:focus{border-color:var(--brand);background:var(--surface);box-shadow:0 0 0 3px var(--brand-soft)}
+.fld.bad input{border-color:var(--err);box-shadow:0 0 0 3px var(--err-soft)}
+.auth-btn{width:100%;height:44px;border-radius:12px;font-size:14px;margin-top:4px}
+.auth-msg{
+  display:none;align-items:center;gap:8px;margin-bottom:12px;padding:10px 12px;border-radius:11px;
+  font-size:12px;font-weight:600;line-height:1.45;
+}
+.auth-msg.show{display:flex}
+.auth-msg.err{background:var(--err-soft);color:var(--err);border:1px solid rgba(240,67,60,.26)}
+.auth-msg.ok{background:var(--ok-soft);color:var(--ok);border:1px solid rgba(22,179,100,.26)}
+.auth-or{display:flex;align-items:center;gap:11px;margin:18px 0;color:var(--txt-3);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.gbtn{
+  width:100%;height:44px;border-radius:12px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  background:#fff;color:#1F1F1F;border:1px solid #DADCE0;
+  font-size:13.5px;font-weight:650;font-family:var(--ff);
+  transition:.2s var(--ease);
+}
+.gbtn:hover{background:#F7F8F8;box-shadow:0 2px 10px rgba(60,64,67,.22)}
+.gbtn:active{transform:scale(.985)}
+.gbtn svg{width:18px;height:18px;flex:none}
+#gsiHost{display:flex;justify-content:center;margin-bottom:10px}
+#gsiHost:empty{display:none}
+.auth-foot{margin-top:16px;text-align:center;font-size:12px;color:var(--txt-3);line-height:1.6}
+.auth-foot button{background:none;border:0;color:var(--brand);font-weight:700;cursor:pointer;font-size:12px}
+.auth-foot button:hover{text-decoration:underline}
+.auth-legal{margin-top:14px;text-align:center;font-size:10.5px;color:var(--txt-3);line-height:1.6}
+
+/* ---------- account chip in header ---------- */
+.acct{position:relative}
+.acct-btn{
+  display:inline-flex;align-items:center;gap:8px;height:34px;padding:3px 11px 3px 3px;
+  border-radius:99px;background:var(--surface-2);border:1px solid var(--line);
+  cursor:pointer;transition:.2s var(--ease);max-width:190px;
+}
+.acct-btn:hover{border-color:var(--line-strong)}
+.avatar{
+  width:26px;height:26px;border-radius:50%;flex:none;object-fit:cover;
+  display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;
+  background:linear-gradient(140deg,var(--brand),var(--violet));
+}
+.acct-name{font-size:12.5px;font-weight:650;color:var(--txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-menu{
+  position:absolute;top:calc(100% + 9px);right:0;width:246px;z-index:80;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-lg);padding:14px;
+  opacity:0;visibility:hidden;transform:translateY(-6px);transition:.22s var(--ease);
+}
+.acct-menu.show{opacity:1;visibility:visible;transform:none}
+.acct-head{display:flex;align-items:center;gap:11px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.acct-head .avatar{width:38px;height:38px;font-size:14px}
+.acct-head div{min-width:0}
+.acct-head h4{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-head p{font-size:11.5px;color:var(--txt-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.acct-tag{
+  display:inline-flex;align-items:center;gap:5px;margin-top:12px;padding:4px 9px;border-radius:99px;
+  background:var(--surface-2);border:1px solid var(--line);font-size:10.5px;font-weight:700;color:var(--txt-3);
+}
+.acct-menu .btn{width:100%;margin-top:12px}
 
 .sld{margin-bottom:16px}
 .sld:last-child{margin-bottom:0}
@@ -881,6 +1105,7 @@ html[data-theme="light"]{
   .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pad-layout{grid-template-columns:1fr;justify-items:center;gap:22px}
   .pad-layout>div:last-child{width:100%}
+  .out-grid{grid-template-columns:1fr}
 }
 @media (max-width:720px){
   :root{--header-h:60px}
@@ -901,8 +1126,11 @@ html[data-theme="light"]{
   .hero-copy h1{font-size:26px}
   .btn-connect-label{display:none}
   .btn{padding:0 13px}
-  .dpad{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px)}
+  .dpad{--pad-size:min(216px,74vw)}
   .console{height:320px}
+  .acct-name{display:none}
+  .acct-btn{padding:3px;width:34px;justify-content:center}
+  .auth-card{padding:26px 20px 22px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
@@ -937,6 +1165,57 @@ html[data-theme="light"]{
   <button class="btn btn-ghost btn-sm ov-cancel" id="ovCancel" data-i18n="cancel">Batalkan</button>
 </div>
 
+<!-- ==================== LOGIN / SIGN UP ==================== -->
+<div class="auth" id="auth">
+  <div class="auth-card">
+    <div class="auth-mark"><img id="authLogo" alt="ICONNECT"></div>
+    <h2 id="authTitle" data-i18n="a_login_t">Masuk ke ICONNECT</h2>
+    <p class="auth-sub" id="authSub" data-i18n="a_login_p">Masuk untuk menyimpan preferensi dan menghubungkan papan micro:bit Anda.</p>
+
+    <div class="auth-tabs" id="authTabs">
+      <button class="on" data-auth="login" data-i18n="a_login">Masuk</button>
+      <button data-auth="signup" data-i18n="a_signup">Daftar</button>
+    </div>
+
+    <div class="auth-msg" id="authMsg"></div>
+
+    <form id="authForm" autocomplete="on" novalidate>
+      <div class="fld hide" id="fldName">
+        <label for="auName" data-i18n="a_name">Nama lengkap</label>
+        <input id="auName" type="text" autocomplete="name" data-i18n-ph="a_name_ph" placeholder="Nararya Kelana">
+      </div>
+      <div class="fld">
+        <label for="auMail" data-i18n="a_email">Email</label>
+        <input id="auMail" type="email" autocomplete="email" data-i18n-ph="a_email_ph" placeholder="nama@email.com">
+      </div>
+      <div class="fld">
+        <label for="auPass" data-i18n="a_pass">Kata sandi</label>
+        <input id="auPass" type="password" autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-primary auth-btn" id="authSubmit" data-i18n="a_login">Masuk</button>
+    </form>
+
+    <div class="auth-or" data-i18n="a_or">atau</div>
+
+    <div id="gsiHost"></div>
+    <button class="gbtn" id="googleBtn">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z"/>
+        <path fill="#FBBC05" d="M10.53 28.59A14.5 14.5 0 0 1 9.77 24c0-1.6.27-3.15.76-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.88.93 7.54 2.56 10.78l7.97-6.19Z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/>
+      </svg>
+      <span data-i18n="a_google">Lanjutkan dengan Google</span>
+    </button>
+
+    <div class="auth-foot">
+      <span id="authSwapTxt" data-i18n="a_no_acct">Belum punya akun?</span>
+      <button type="button" id="authSwap" data-i18n="a_signup">Daftar</button>
+    </div>
+    <div class="auth-legal" data-i18n="a_legal">Akun disimpan di perangkat ini saja — tidak ada data yang dikirim ke server.</div>
+  </div>
+</div>
+
 <div class="app">
 <!-- ==================== HEADER ==================== -->
 <header>
@@ -953,6 +1232,26 @@ html[data-theme="light"]{
       <span id="clock">00:00:00</span>
     </div>
     <div class="chip" id="statusChip"><span class="dot"></span><span id="statusTxt" data-i18n="disconnected">Terputus</span></div>
+    <div class="acct" id="acct">
+      <button class="acct-btn" id="acctBtn">
+        <span class="avatar" id="acctAv">?</span>
+        <span class="acct-name" id="acctName">—</span>
+      </button>
+      <div class="acct-menu" id="acctMenu">
+        <div class="acct-head">
+          <span class="avatar" id="acctAv2">?</span>
+          <div>
+            <h4 id="acctName2">—</h4>
+            <p id="acctMail">—</p>
+          </div>
+        </div>
+        <span class="acct-tag" id="acctTag">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg>
+          <span id="acctProv">Email</span>
+        </span>
+        <button class="btn btn-ghost btn-sm" id="signOutBtn" data-i18n="a_signout">Keluar</button>
+      </div>
+    </div>
     <button class="icon-btn" id="themeBtn" title="Theme"></button>
     <button class="btn btn-primary" id="connectBtn">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12.7 2.3a1 1 0 0 0-1.7.7v6.2L7.5 5.7a1 1 0 1 0-1.4 1.4L10.6 11.6 6.1 16a1 1 0 1 0 1.4 1.4L11 13.9V20a1 1 0 0 0 1.7.7l4.6-4.6a1 1 0 0 0 0-1.4L13.4 12l3.9-3.9a1 1 0 0 0 0-1.4l-4.6-4.4ZM13 5.4l2.2 2.2L13 9.8V5.4Zm0 8.8 2.2 2.2L13 18.6v-4.4Z"/></svg>
@@ -1095,12 +1394,23 @@ html[data-theme="light"]{
           <span class="sub" id="lastCmd">—</span>
         </div>
         <div class="pad-layout">
-          <div class="dpad">
-            <button class="pad up" data-act="up"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
-            <button class="pad left" data-act="left"><svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(-90deg)"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
-            <button class="pad mid" data-act="horn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
-            <button class="pad right" data-act="right"><svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(90deg)"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
-            <button class="pad down" data-act="down"><svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(180deg)"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
+          <div class="dpad-wrap">
+            <div class="dpad" id="dpad">
+              <span class="corner"></span><span class="corner"></span>
+              <span class="corner"></span><span class="corner"></span>
+              <button class="pad up" data-act="up" aria-label="Up"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
+              <button class="pad left" data-act="left" aria-label="Left"><svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(-90deg)"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
+              <button class="pad-core" id="padCore" data-act="stop">
+                <span id="padCoreTxt">STOP</span>
+                <small id="padCoreSub" data-i18n="pad_idle">idle</small>
+              </button>
+              <button class="pad right" data-act="right" aria-label="Right"><svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(90deg)"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
+              <button class="pad down" data-act="down" aria-label="Down"><svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(180deg)"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
+            </div>
+            <div class="pad-legend">
+              <span class="pad-badge stop" id="padBadge"><i></i><span id="padBadgeTxt">STOP</span></span>
+              <span class="pad-keys">WASD / ← ↑ ↓ →</span>
+            </div>
           </div>
           <div>
             <div class="sld">
@@ -1114,9 +1424,83 @@ html[data-theme="light"]{
             <div class="ab-row">
               <button class="ab" data-act="a">A</button>
               <button class="ab" data-act="b">B</button>
+              <button class="ab" data-act="horn" title="Horn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
               <button class="ab" data-act="stop" style="flex:1.4;font-size:12.5px;letter-spacing:.08em" data-i18n="stop">STOP</button>
             </div>
+            <p class="out-note" data-i18n="pad_note">Saat tidak ada tombol arah yang ditekan, ICONNECT otomatis mengirim <code>stop</code> ke papan.</p>
           </div>
+        </div>
+      </div>
+
+      <!-- ---- Output (controls): lamp / fan / mode ---- -->
+      <div class="card" style="margin-top:14px">
+        <div class="card-h">
+          <div class="ic a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h4l3-3v14l-3-3H4V8Z"/><path d="M16 6v12M20 9v6"/></svg></div>
+          <h3 data-i18n="c_out">Output (Controls)</h3>
+          <span class="sub" id="outState">—</span>
+        </div>
+        <div class="out-grid">
+
+          <!-- LAMP -->
+          <div class="out-item" id="outLamp" style="--out-color:var(--warn);--out-soft:rgba(240,165,0,.14);--out-line:rgba(240,165,0,.34);--out-glow:rgba(240,165,0,.13)">
+            <div class="out-top">
+              <div class="out-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 4 10.5c-.6.6-1 1.4-1 2.2V17H9v-1.3c0-.8-.4-1.6-1-2.2A6 6 0 0 1 12 3Z"/></svg></div>
+              <div class="out-txt">
+                <h4 data-i18n="o_lamp">Lampu</h4>
+                <p id="lampState" data-i18n="off">Mati</p>
+              </div>
+              <div class="sw" id="swLamp"></div>
+            </div>
+            <div class="out-body">
+              <div class="sld">
+                <label><span data-i18n="o_bright">Kecerahan</span><b id="lampVal">0%</b></label>
+                <input type="range" id="lampLevel" min="0" max="100" value="0" step="5">
+              </div>
+            </div>
+          </div>
+
+          <!-- FAN -->
+          <div class="out-item" id="outFan" style="--out-color:var(--brand);--out-soft:var(--brand-soft);--out-line:var(--brand-line);--out-glow:rgba(13,128,242,.13)">
+            <div class="out-top">
+              <div class="out-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M12 10c0-3.5 1-6 3-6s2.4 2.6.6 4.6C14.6 9.7 13.4 10 12 10Z"/><path d="M14 12c3.5 0 6 1 6 3s-2.6 2.4-4.6.6C14.3 14.6 14 13.4 14 12Z"/><path d="M12 14c0 3.5-1 6-3 6s-2.4-2.6-.6-4.6C9.4 14.3 10.6 14 12 14Z"/><path d="M10 12c-3.5 0-6-1-6-3s2.6-2.4 4.6-.6C9.7 9.4 10 10.6 10 12Z"/></svg></div>
+              <div class="out-txt">
+                <h4 data-i18n="o_fan">Kipas</h4>
+                <p id="fanState" data-i18n="off">Mati</p>
+              </div>
+              <div class="sw" id="swFan"></div>
+            </div>
+            <div class="out-body">
+              <div class="sld">
+                <label><span data-i18n="o_speed">Kecepatan</span><b id="fanVal">0</b></label>
+                <input type="range" id="fanLevel" min="0" max="3" value="0" step="1">
+              </div>
+            </div>
+          </div>
+
+          <!-- MODE -->
+          <div class="out-item on" id="outMode" style="--out-color:var(--violet);--out-soft:rgba(124,92,255,.14);--out-line:rgba(124,92,255,.34);--out-glow:rgba(124,92,255,.13)">
+            <div class="out-top">
+              <div class="out-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg></div>
+              <div class="out-txt">
+                <h4 data-i18n="o_mode">Mode</h4>
+                <p id="modeState" data-i18n="o_manual">Manual</p>
+              </div>
+            </div>
+            <div class="out-body">
+              <div class="out-seg" id="modeSeg">
+                <button class="on" data-mode-out="manual">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 11V6.5a1.5 1.5 0 0 1 3 0V13a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L6 15.5"/><path d="M9 11V9.5a1.5 1.5 0 0 0-3 0V14"/></svg>
+                  <span data-i18n="o_manual">Manual</span>
+                </button>
+                <button data-mode-out="auto">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M3 12h3m12 0h3M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span data-i18n="o_auto">Otomatis</span>
+                </button>
+              </div>
+              <p class="out-note" data-i18n="o_mode_p">Otomatis membiarkan papan mengatur lampu &amp; kipas dari sensornya sendiri.</p>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -1348,8 +1732,10 @@ html[data-theme="light"]{
           <span class="pill"><b>suhu</b>:28.5</span><span class="pill"><b>kelembaban</b>:65</span>
           <span class="pill"><b>cahaya</b>:120</span><span class="pill"><b>suara</b>:44</span>
           <span class="pill"><b>kompas</b>:180</span><span class="pill"><b>x</b>:512</span>
+          <span class="pill"><b>lamp</b>:on</span><span class="pill"><b>fan</b>:2</span>
+          <span class="pill"><b>mode</b>:auto</span>
         </div>
-        <p style="font-size:12px;color:var(--txt-3);line-height:1.6;margin-top:12px" data-i18n="h_proto_n">Kunci lain otomatis dibuatkan kartu baru. Perintah keluar: up, down, left, right, stop, horn, a, b, c&lt;0-180&gt;, x&lt;0-180&gt;.</p>
+        <p style="font-size:12px;color:var(--txt-3);line-height:1.6;margin-top:12px" data-i18n="h_proto_n">Kunci lain otomatis dibuatkan kartu baru. Perintah keluar: up, down, left, right, stop, horn, a, b, c&lt;0-180&gt;, x&lt;0-180&gt;, lamp:on/off/&lt;0-100&gt;, fan:on/off/&lt;0-3&gt;, mode:manual/auto.</p>
       </div>
     </div>
   </div>
@@ -1416,7 +1802,7 @@ const I18N = {
     h_eyebrow:"Panduan", h_title:"Cara Memakai", h_desc:"Lima langkah singkat dari papan mati sampai robot bergerak.",
     h_steps:"Langkah-langkah", h_tips:"Tips", h_proto:"Protokol UART",
     h_proto_p:"Papan mengirim data dengan format <b>kunci:nilai</b> per baris. Contoh yang dikenali:",
-    h_proto_n:"Kunci lain otomatis dibuatkan kartu baru. Perintah keluar: up, down, left, right, stop, horn, a, b, c&lt;0-180&gt;, x&lt;0-180&gt;.",
+    h_proto_n:"Kunci lain otomatis dibuatkan kartu baru. Perintah keluar: up, down, left, right, stop, horn, a, b, c&lt;0-180&gt;, x&lt;0-180&gt;, lamp:on/off/&lt;0-100&gt;, fan:on/off/&lt;0-3&gt;, mode:manual/auto.",
     d_eyebrow:"Tentang", d_role:"Developer & UI Designer",
     d_desc:"ICONNECT dirancang dan dikembangkan sebagai antarmuka Web Bluetooth untuk BBC micro:bit.",
     d_bio:"Membangun ICONNECT dari nol — antarmuka bersih, dua tema, dan koneksi Bluetooth Low Energy langsung dari browser tanpa instalasi.",
@@ -1465,7 +1851,7 @@ const I18N = {
     h_eyebrow:"Guide", h_title:"How to use", h_desc:"Five short steps from a blank board to a moving robot.",
     h_steps:"Steps", h_tips:"Tips", h_proto:"UART protocol",
     h_proto_p:"The board streams data as <b>key:value</b> per line. Recognised examples:",
-    h_proto_n:"Unknown keys create their own card automatically. Outgoing commands: up, down, left, right, stop, horn, a, b, c&lt;0-180&gt;, x&lt;0-180&gt;.",
+    h_proto_n:"Unknown keys create their own card automatically. Outgoing commands: up, down, left, right, stop, horn, a, b, c&lt;0-180&gt;, x&lt;0-180&gt;, lamp:on/off/&lt;0-100&gt;, fan:on/off/&lt;0-3&gt;, mode:manual/auto.",
     d_eyebrow:"About", d_role:"Developer & UI Designer",
     d_desc:"ICONNECT was designed and built as a Web Bluetooth interface for the BBC micro:bit.",
     d_bio:"Built ICONNECT from scratch — a clean interface, two themes, and Bluetooth Low Energy straight from the browser with zero installs.",
@@ -1505,7 +1891,7 @@ Object.assign(I18N.id, {
   code_copy:"Salin", code_dl:"Unduh", code_edit:"Kode bisa diedit langsung di sini.", code_dirty:"Diedit manual — ubah blok untuk membuat ulang.",
   of_note:"Buka editor resmi micro:bit di dalam ICONNECT. Butuh koneksi internet — bila panel tetap kosong, gunakan tombol di bawah untuk membukanya di tab baru.",
   of_open:"Buka di tab baru", of_ph:"Pilih salah satu editor di atas untuk memuatnya di sini.", of_mk:"MakeCode (Blok + JavaScript)", of_py:"Python Editor",
-  cat_basic:"Dasar", cat_input:"Input", cat_led:"LED", cat_music:"Musik",
+  cat_basic:"Dasar", cat_input:"Input", cat_led:"LED", cat_music:"Musik", cat_pins:"Pin & Output",
   cat_radio:"Radio & BLE", cat_loops:"Perulangan", cat_logic:"Logika", cat_var:"Variabel",
   toast_code_copy:"Kode disalin", toast_code_dl:"Berkas kode diunduh", toast_blk_clear:"Program dikosongkan",
   cond:{button_a:"tombol A ditekan", button_b:"tombol B ditekan", shake:"digoyang",
@@ -1518,6 +1904,7 @@ Object.assign(I18N.id, {
     on_button:"saat tombol %1 ditekan", on_shake:"saat digoyang", on_pin:"saat pin %1 disentuh",
     plot:"nyalakan x %1 y %2", unplot:"matikan x %1 y %2",
     play_tone:"mainkan nada %1 selama %2 ketuk", play_melody:"mainkan melodi %1", rest:"diam %1 ms",
+    pin_digital:"tulis digital pin %1 ke %2", pin_analog:"tulis analog pin %1 ke %2", pin_servo:"servo pin %1 ke %2°",
     bt_uart_start:"mulai layanan UART Bluetooth", bt_uart_write:"kirim UART %1",
     radio_group:"atur grup radio %1", radio_send:"radio kirim %1", on_radio:"saat radio menerima",
     repeat:"ulangi %1 kali", while_true:"selama benar", if_then:"jika %1 maka",
@@ -1541,7 +1928,7 @@ Object.assign(I18N.en, {
   code_copy:"Copy", code_dl:"Download", code_edit:"You can edit this code directly.", code_dirty:"Hand-edited — change a block to regenerate.",
   of_note:"Open the official micro:bit editors inside ICONNECT. An internet connection is required — if the panel stays blank, use the button below to open it in a new tab.",
   of_open:"Open in new tab", of_ph:"Choose one of the editors above to load it here.", of_mk:"MakeCode (Blocks + JavaScript)", of_py:"Python Editor",
-  cat_basic:"Basic", cat_input:"Input", cat_led:"LED", cat_music:"Music",
+  cat_basic:"Basic", cat_input:"Input", cat_led:"LED", cat_music:"Music", cat_pins:"Pins & Output",
   cat_radio:"Radio & BLE", cat_loops:"Loops", cat_logic:"Logic", cat_var:"Variables",
   toast_code_copy:"Code copied", toast_code_dl:"Code file downloaded", toast_blk_clear:"Program cleared",
   cond:{button_a:"button A is pressed", button_b:"button B is pressed", shake:"shaken",
@@ -1554,6 +1941,7 @@ Object.assign(I18N.en, {
     on_button:"on button %1 pressed", on_shake:"on shake", on_pin:"on pin %1 touched",
     plot:"plot x %1 y %2", unplot:"unplot x %1 y %2",
     play_tone:"play tone %1 for %2 beat", play_melody:"play melody %1", rest:"rest %1 ms",
+    pin_digital:"digital write pin %1 to %2", pin_analog:"analog write pin %1 to %2", pin_servo:"servo write pin %1 to %2°",
     bt_uart_start:"start bluetooth UART service", bt_uart_write:"bluetooth uart write %1",
     radio_group:"radio set group %1", radio_send:"radio send %1", on_radio:"on radio received",
     repeat:"repeat %1 times", while_true:"while true", if_then:"if %1 then",
@@ -1593,7 +1981,7 @@ I18N.ja = {
   h_eyebrow:"ガイド", h_title:"使い方", h_desc:"ボードの電源投入からロボットが動くまで、5 つの手順。",
   h_steps:"手順", h_tips:"ヒント", h_proto:"UART プロトコル",
   h_proto_p:"ボードは 1 行ごとに <b>キー:値</b> の形式でデータを送信します。認識される例:",
-  h_proto_n:"未知のキーは自動的に新しいカードになります。送信コマンド: up, down, left, right, stop, horn, a, b, c&lt;0-180&gt;, x&lt;0-180&gt;。",
+  h_proto_n:"未知のキーは自動的に新しいカードになります。送信コマンド: up, down, left, right, stop, horn, a, b, c&lt;0-180&gt;, x&lt;0-180&gt;, lamp:on/off/&lt;0-100&gt;, fan:on/off/&lt;0-3&gt;, mode:manual/auto。",
   d_eyebrow:"概要", d_role:"開発者 & UI デザイナー",
   d_desc:"ICONNECT は BBC micro:bit のための Web Bluetooth インターフェースとして設計・開発されました。",
   d_bio:"ICONNECT をゼロから構築 — 洗練されたインターフェース、2 つのテーマ、そしてインストール不要でブラウザーから直接つながる Bluetooth Low Energy。",
@@ -1626,7 +2014,7 @@ I18N.ja = {
   code_copy:"コピー", code_dl:"ダウンロード", code_edit:"このコードは直接編集できます。", code_dirty:"手動編集済み — ブロックを変更すると再生成されます。",
   of_note:"公式の micro:bit エディターを ICONNECT 内で開きます。インターネット接続が必要です。表示されない場合は、下のボタンから新しいタブで開いてください。",
   of_open:"新しいタブで開く", of_ph:"上のエディターを選ぶと、ここに読み込まれます。", of_mk:"MakeCode (ブロック + JavaScript)", of_py:"Python エディター",
-  cat_basic:"基本", cat_input:"入力", cat_led:"LED", cat_music:"音楽",
+  cat_basic:"基本", cat_input:"入力", cat_led:"LED", cat_music:"音楽", cat_pins:"ピン & 出力",
   cat_radio:"無線 & BLE", cat_loops:"繰り返し", cat_logic:"論理", cat_var:"変数",
   toast_code_copy:"コードをコピーしました", toast_code_dl:"コードを保存しました", toast_blk_clear:"プログラムを消去しました",
   cond:{button_a:"ボタン A が押された", button_b:"ボタン B が押された", shake:"ゆさぶられた",
@@ -1639,6 +2027,7 @@ I18N.ja = {
     on_button:"ボタン %1 が押されたとき", on_shake:"ゆさぶられたとき", on_pin:"ピン %1 が触れられたとき",
     plot:"点灯 x %1 y %2", unplot:"消灯 x %1 y %2",
     play_tone:"音 %1 を %2 拍鳴らす", play_melody:"メロディー %1 を再生", rest:"休符 %1 ms",
+    pin_digital:"ピン %1 にデジタル出力 %2", pin_analog:"ピン %1 にアナログ出力 %2", pin_servo:"ピン %1 のサーボを %2°",
     bt_uart_start:"Bluetooth UART サービスを開始", bt_uart_write:"UART で送信 %1",
     radio_group:"無線グループを %1 に設定", radio_send:"無線で送信 %1", on_radio:"無線で受信したとき",
     repeat:"%1 回繰り返す", while_true:"ずっと繰り返す", if_then:"もし %1 なら",
@@ -1678,7 +2067,7 @@ I18N.zh = {
   h_eyebrow:"指南", h_title:"使用方法", h_desc:"从开发板通电到机器人跑起来，只要五步。",
   h_steps:"步骤", h_tips:"小贴士", h_proto:"UART 协议",
   h_proto_p:"开发板按行发送 <b>键:值</b> 格式的数据。可识别的示例：",
-  h_proto_n:"其他键会自动生成新卡片。发出的指令：up, down, left, right, stop, horn, a, b, c&lt;0-180&gt;, x&lt;0-180&gt;。",
+  h_proto_n:"其他键会自动生成新卡片。发出的指令：up, down, left, right, stop, horn, a, b, c&lt;0-180&gt;, x&lt;0-180&gt;, lamp:on/off/&lt;0-100&gt;, fan:on/off/&lt;0-3&gt;, mode:manual/auto。",
   d_eyebrow:"关于", d_role:"开发者 & UI 设计师",
   d_desc:"ICONNECT 是为 BBC micro:bit 设计并开发的 Web Bluetooth 界面。",
   d_bio:"从零打造 ICONNECT —— 简洁的界面、两套主题，以及无需安装、直接在浏览器中运行的 Bluetooth Low Energy 连接。",
@@ -1711,7 +2100,7 @@ I18N.zh = {
   code_copy:"复制", code_dl:"下载", code_edit:"这段代码可以直接编辑。", code_dirty:"已手动编辑 — 修改积木即可重新生成。",
   of_note:"在 ICONNECT 中打开官方 micro:bit 编辑器，需要联网。如果面板始终空白，请用下方按钮在新标签页中打开。",
   of_open:"在新标签页打开", of_ph:"选择上方任一编辑器即可在此加载。", of_mk:"MakeCode（积木 + JavaScript）", of_py:"Python 编辑器",
-  cat_basic:"基本", cat_input:"输入", cat_led:"LED", cat_music:"音乐",
+  cat_basic:"基本", cat_input:"输入", cat_led:"LED", cat_music:"音乐", cat_pins:"引脚 & 输出",
   cat_radio:"无线电 & BLE", cat_loops:"循环", cat_logic:"逻辑", cat_var:"变量",
   toast_code_copy:"代码已复制", toast_code_dl:"代码文件已下载", toast_blk_clear:"程序已清空",
   cond:{button_a:"按钮 A 被按下", button_b:"按钮 B 被按下", shake:"被摇晃",
@@ -1724,6 +2113,7 @@ I18N.zh = {
     on_button:"当按钮 %1 被按下", on_shake:"当被摇晃", on_pin:"当引脚 %1 被触摸",
     plot:"点亮 x %1 y %2", unplot:"熄灭 x %1 y %2",
     play_tone:"播放音符 %1 持续 %2 拍", play_melody:"播放旋律 %1", rest:"休止 %1 毫秒",
+    pin_digital:"数字写入引脚 %1 为 %2", pin_analog:"模拟写入引脚 %1 为 %2", pin_servo:"舵机引脚 %1 转到 %2°",
     bt_uart_start:"启动蓝牙 UART 服务", bt_uart_write:"蓝牙 UART 发送 %1",
     radio_group:"设置无线电组 %1", radio_send:"无线电发送 %1", on_radio:"当收到无线电数据",
     repeat:"重复 %1 次", while_true:"当条件为真", if_then:"如果 %1 那么",
@@ -1763,7 +2153,7 @@ I18N.es = {
   h_eyebrow:"Guía", h_title:"Cómo usarlo", h_desc:"Cinco pasos breves desde una placa apagada hasta un robot en marcha.",
   h_steps:"Pasos", h_tips:"Consejos", h_proto:"Protocolo UART",
   h_proto_p:"La placa envía datos con el formato <b>clave:valor</b> por línea. Ejemplos reconocidos:",
-  h_proto_n:"Las claves desconocidas crean su propia tarjeta automáticamente. Comandos salientes: up, down, left, right, stop, horn, a, b, c&lt;0-180&gt;, x&lt;0-180&gt;.",
+  h_proto_n:"Las claves desconocidas crean su propia tarjeta automáticamente. Comandos salientes: up, down, left, right, stop, horn, a, b, c&lt;0-180&gt;, x&lt;0-180&gt;, lamp:on/off/&lt;0-100&gt;, fan:on/off/&lt;0-3&gt;, mode:manual/auto.",
   d_eyebrow:"Acerca de", d_role:"Desarrollador y diseñador de UI",
   d_desc:"ICONNECT fue diseñado y construido como una interfaz Web Bluetooth para la BBC micro:bit.",
   d_bio:"Construyó ICONNECT desde cero: una interfaz limpia, dos temas y Bluetooth Low Energy directamente desde el navegador, sin instalar nada.",
@@ -1796,7 +2186,7 @@ I18N.es = {
   code_copy:"Copiar", code_dl:"Descargar", code_edit:"Puedes editar este código directamente.", code_dirty:"Editado a mano: cambia un bloque para regenerarlo.",
   of_note:"Abre los editores oficiales de micro:bit dentro de ICONNECT. Requiere conexión a internet: si el panel queda en blanco, usa el botón de abajo para abrirlo en una pestaña nueva.",
   of_open:"Abrir en pestaña nueva", of_ph:"Elige uno de los editores de arriba para cargarlo aquí.", of_mk:"MakeCode (bloques + JavaScript)", of_py:"Editor de Python",
-  cat_basic:"Básico", cat_input:"Entrada", cat_led:"LED", cat_music:"Música",
+  cat_basic:"Básico", cat_input:"Entrada", cat_led:"LED", cat_music:"Música", cat_pins:"Pines y salidas",
   cat_radio:"Radio y BLE", cat_loops:"Bucles", cat_logic:"Lógica", cat_var:"Variables",
   toast_code_copy:"Código copiado", toast_code_dl:"Archivo de código descargado", toast_blk_clear:"Programa vaciado",
   cond:{button_a:"el botón A está pulsado", button_b:"el botón B está pulsado", shake:"se agita",
@@ -1809,6 +2199,7 @@ I18N.es = {
     on_button:"al pulsar el botón %1", on_shake:"al agitar", on_pin:"al tocar el pin %1",
     plot:"encender x %1 y %2", unplot:"apagar x %1 y %2",
     play_tone:"tocar nota %1 durante %2 tiempo", play_melody:"reproducir melodía %1", rest:"silencio %1 ms",
+    pin_digital:"escribir digital pin %1 a %2", pin_analog:"escribir analógico pin %1 a %2", pin_servo:"servo pin %1 a %2°",
     bt_uart_start:"iniciar servicio UART Bluetooth", bt_uart_write:"UART Bluetooth escribir %1",
     radio_group:"fijar grupo de radio %1", radio_send:"radio enviar %1", on_radio:"al recibir por radio",
     repeat:"repetir %1 veces", while_true:"mientras sea verdadero", if_then:"si %1 entonces",
@@ -1816,6 +2207,113 @@ I18N.es = {
     show_var:"mostrar variable %1", show_sensor:"mostrar sensor %1"
   }
 };
+
+/* ---------- i18n: D-pad, output controls & auth ---------- */
+Object.assign(I18N.id, {
+  pad_idle:"diam", pad_run:"jalan",
+  pad_note:"Saat tidak ada tombol arah yang ditekan, ICONNECT otomatis mengirim <code>stop</code> ke papan.",
+  c_out:"Output (Controls)", o_lamp:"Lampu", o_fan:"Kipas", o_mode:"Mode",
+  o_bright:"Kecerahan", o_speed:"Kecepatan", o_manual:"Manual", o_auto:"Otomatis",
+  o_mode_p:"Otomatis membiarkan papan mengatur lampu &amp; kipas dari sensornya sendiri.",
+  on:"Nyala", off:"Mati", o_none:"Tidak ada output aktif",
+  a_login:"Masuk", a_signup:"Daftar", a_signout:"Keluar",
+  a_login_t:"Masuk ke ICONNECT", a_signup_t:"Buat akun ICONNECT",
+  a_login_p:"Masuk untuk menyimpan preferensi dan menghubungkan papan micro:bit Anda.",
+  a_signup_p:"Daftar sekali, lalu preferensi dan riwayat Anda tersimpan di perangkat ini.",
+  a_name:"Nama lengkap", a_name_ph:"Nararya Kelana", a_email:"Email", a_email_ph:"nama@email.com",
+  a_pass:"Kata sandi", a_or:"atau", a_google:"Lanjutkan dengan Google",
+  a_no_acct:"Belum punya akun?", a_have_acct:"Sudah punya akun?",
+  a_legal:"Akun disimpan di perangkat ini saja — tidak ada data yang dikirim ke server.",
+  a_err_name:"Nama tidak boleh kosong.", a_err_mail:"Format email tidak valid.",
+  a_err_pass:"Kata sandi minimal 6 karakter.", a_err_exists:"Email ini sudah terdaftar. Silakan masuk.",
+  a_err_none:"Akun tidak ditemukan. Daftar dulu, yuk.", a_err_wrong:"Kata sandi salah.",
+  a_ok_signup:"Akun dibuat — selamat datang!", a_hi:"Halo",
+  a_bye:"Anda sudah keluar", a_gsi_off:"Google Sign-In tidak tersedia offline — memakai mode demo."
+});
+Object.assign(I18N.en, {
+  pad_idle:"idle", pad_run:"driving",
+  pad_note:"Whenever no direction is held, ICONNECT automatically sends <code>stop</code> to the board.",
+  c_out:"Output (Controls)", o_lamp:"Lamp", o_fan:"Fan", o_mode:"Mode",
+  o_bright:"Brightness", o_speed:"Speed", o_manual:"Manual", o_auto:"Auto",
+  o_mode_p:"Auto lets the board drive the lamp &amp; fan from its own sensors.",
+  on:"On", off:"Off", o_none:"No output active",
+  a_login:"Sign in", a_signup:"Sign up", a_signout:"Sign out",
+  a_login_t:"Sign in to ICONNECT", a_signup_t:"Create an ICONNECT account",
+  a_login_p:"Sign in to keep your preferences and connect your micro:bit board.",
+  a_signup_p:"Sign up once and your preferences stay saved on this device.",
+  a_name:"Full name", a_name_ph:"Nararya Kelana", a_email:"Email", a_email_ph:"you@email.com",
+  a_pass:"Password", a_or:"or", a_google:"Continue with Google",
+  a_no_acct:"No account yet?", a_have_acct:"Already have an account?",
+  a_legal:"Accounts are stored on this device only — nothing is sent to a server.",
+  a_err_name:"Please enter your name.", a_err_mail:"That email address looks invalid.",
+  a_err_pass:"Password must be at least 6 characters.", a_err_exists:"That email is already registered. Please sign in.",
+  a_err_none:"No account found. Sign up first.", a_err_wrong:"Wrong password.",
+  a_ok_signup:"Account created — welcome!", a_hi:"Hi",
+  a_bye:"You have signed out", a_gsi_off:"Google Sign-In unavailable offline — using demo mode."
+});
+Object.assign(I18N.ja, {
+  pad_idle:"停止中", pad_run:"走行中",
+  pad_note:"方向ボタンを押していないときは、ICONNECT が自動的に <code>stop</code> を送信します。",
+  c_out:"出力 (コントロール)", o_lamp:"ライト", o_fan:"ファン", o_mode:"モード",
+  o_bright:"明るさ", o_speed:"速度", o_manual:"手動", o_auto:"自動",
+  o_mode_p:"自動にすると、ボードが自分のセンサーでライトとファンを制御します。",
+  on:"オン", off:"オフ", o_none:"有効な出力なし",
+  a_login:"ログイン", a_signup:"新規登録", a_signout:"ログアウト",
+  a_login_t:"ICONNECT にログイン", a_signup_t:"ICONNECT アカウントを作成",
+  a_login_p:"ログインすると設定が保存され、micro:bit に接続できます。",
+  a_signup_p:"一度登録すれば、設定はこの端末に保存されます。",
+  a_name:"氏名", a_name_ph:"Nararya Kelana", a_email:"メール", a_email_ph:"you@email.com",
+  a_pass:"パスワード", a_or:"または", a_google:"Google で続行",
+  a_no_acct:"アカウントをお持ちでない方", a_have_acct:"すでにアカウントをお持ちですか？",
+  a_legal:"アカウントはこの端末にのみ保存され、サーバーには送信されません。",
+  a_err_name:"名前を入力してください。", a_err_mail:"メールアドレスの形式が正しくありません。",
+  a_err_pass:"パスワードは 6 文字以上にしてください。", a_err_exists:"このメールは登録済みです。ログインしてください。",
+  a_err_none:"アカウントが見つかりません。先に登録してください。", a_err_wrong:"パスワードが違います。",
+  a_ok_signup:"アカウントを作成しました。ようこそ！", a_hi:"こんにちは",
+  a_bye:"ログアウトしました", a_gsi_off:"オフラインのため Google ログインは利用できません — デモモードを使用します。"
+});
+Object.assign(I18N.zh, {
+  pad_idle:"待机", pad_run:"行驶中",
+  pad_note:"未按住任何方向键时，ICONNECT 会自动向板子发送 <code>stop</code>。",
+  c_out:"输出 (控制)", o_lamp:"灯", o_fan:"风扇", o_mode:"模式",
+  o_bright:"亮度", o_speed:"速度", o_manual:"手动", o_auto:"自动",
+  o_mode_p:"自动模式让板子用自身传感器控制灯和风扇。",
+  on:"开", off:"关", o_none:"无激活输出",
+  a_login:"登录", a_signup:"注册", a_signout:"退出",
+  a_login_t:"登录 ICONNECT", a_signup_t:"创建 ICONNECT 账号",
+  a_login_p:"登录以保存偏好设置并连接您的 micro:bit。",
+  a_signup_p:"注册一次，偏好设置就会保存在此设备上。",
+  a_name:"姓名", a_name_ph:"Nararya Kelana", a_email:"邮箱", a_email_ph:"you@email.com",
+  a_pass:"密码", a_or:"或", a_google:"使用 Google 继续",
+  a_no_acct:"还没有账号？", a_have_acct:"已经有账号了？",
+  a_legal:"账号仅保存在本设备，不会发送到服务器。",
+  a_err_name:"请输入姓名。", a_err_mail:"邮箱格式无效。",
+  a_err_pass:"密码至少 6 个字符。", a_err_exists:"该邮箱已注册，请直接登录。",
+  a_err_none:"未找到账号，请先注册。", a_err_wrong:"密码错误。",
+  a_ok_signup:"账号已创建 — 欢迎！", a_hi:"你好",
+  a_bye:"您已退出登录", a_gsi_off:"离线状态无法使用 Google 登录 — 已改用演示模式。"
+});
+Object.assign(I18N.es, {
+  pad_idle:"en reposo", pad_run:"en marcha",
+  pad_note:"Cuando no se mantiene ninguna dirección, ICONNECT envía <code>stop</code> automáticamente.",
+  c_out:"Salidas (Controles)", o_lamp:"Lámpara", o_fan:"Ventilador", o_mode:"Modo",
+  o_bright:"Brillo", o_speed:"Velocidad", o_manual:"Manual", o_auto:"Automático",
+  o_mode_p:"El modo automático deja que la placa controle la lámpara y el ventilador con sus sensores.",
+  on:"Encendido", off:"Apagado", o_none:"Sin salidas activas",
+  a_login:"Iniciar sesión", a_signup:"Registrarse", a_signout:"Cerrar sesión",
+  a_login_t:"Inicia sesión en ICONNECT", a_signup_t:"Crea una cuenta de ICONNECT",
+  a_login_p:"Inicia sesión para guardar tus preferencias y conectar tu micro:bit.",
+  a_signup_p:"Regístrate una vez y tus preferencias quedarán en este dispositivo.",
+  a_name:"Nombre completo", a_name_ph:"Nararya Kelana", a_email:"Correo", a_email_ph:"tu@email.com",
+  a_pass:"Contraseña", a_or:"o", a_google:"Continuar con Google",
+  a_no_acct:"¿Aún no tienes cuenta?", a_have_acct:"¿Ya tienes cuenta?",
+  a_legal:"Las cuentas se guardan solo en este dispositivo; no se envía nada a un servidor.",
+  a_err_name:"Escribe tu nombre.", a_err_mail:"Ese correo no parece válido.",
+  a_err_pass:"La contraseña debe tener al menos 6 caracteres.", a_err_exists:"Ese correo ya está registrado. Inicia sesión.",
+  a_err_none:"No se encontró la cuenta. Regístrate primero.", a_err_wrong:"Contraseña incorrecta.",
+  a_ok_signup:"Cuenta creada: ¡bienvenido!", a_hi:"Hola",
+  a_bye:"Has cerrado sesión", a_gsi_off:"Google Sign-In no está disponible sin conexión: se usa el modo demo."
+});
 
 let lang = "id";
 const T = k => (I18N[lang] && I18N[lang][k]) ?? k;
@@ -1955,6 +2453,7 @@ function setTheme(t){
   $("#selTheme").value = t;
   $('meta[name=theme-color]').content = t === "dark" ? "#0B0D10" : "#FFFFFF";
   redrawSparks();
+  if (window.AUTH) AUTH.retheme();
 }
 $("#themeBtn").onclick = () => setTheme(prefs.theme === "dark" ? "light" : "dark");
 $("#selTheme").onchange = e => setTheme(e.target.value);
@@ -1973,6 +2472,9 @@ function setLang(l){
   $$("[data-i18n-ph]").forEach(el => el.placeholder = T(el.dataset.i18nPh));
   $$("[data-i18n-t]").forEach(el => el.title = T(el.dataset.i18nT));
   if (window.renderCode) renderCode();
+  if (typeof paintOut === "function") paintOut();
+  if (typeof paintDrive === "function") paintDrive();
+  if (window.AUTH) AUTH.relang();
 }
 $("#selLang").onchange = e => setLang(e.target.value);
 
@@ -2226,6 +2728,9 @@ function handleIncoming(raw){
   const m = line.split(":");
   if (m.length === 2){
     const key = m[0].trim().toLowerCase();
+    if (["lamp","fan","mode"].includes(key) && typeof applyOutFromBoard === "function"){
+      if (applyOutFromBoard(key, m[1])) return;
+    }
     const num = parseFloat(m[1]);
     if (!isNaN(num)){
       const alias = {temp:"suhu", temperature:"suhu", suhu:"suhu",
@@ -2330,18 +2835,86 @@ function onDisconnect(){
 /* ============================================================
    CONTROLS
    ============================================================ */
+/* ---------- D-pad drive state ----------
+   One source of truth: the set of directions currently held (pointer OR keyboard).
+   Whenever that set becomes empty the pad falls back to "stop" — and keeps a slow
+   STOP heartbeat running so a dropped packet can never leave the robot driving. */
+const DIRS = ["up","down","left","right"];
+/* every active input source -> direction  ("p:3" = pointer id 3, "k:w" = key w).
+   Tracking sources (not just directions) keeps multi-touch and overlapping
+   key presses correct: letting go of one input must not cancel the others. */
+const holdSrc = new Map();
+const holdSet = new Set();          // directions currently held (derived, ordered)
+let driveCmd  = "stop";             // last command actually transmitted
+let repeatTimer = null;             // re-sends the active direction (keep-alive)
+let stopBeatTimer = null;           // re-sends STOP while idle (safety heartbeat)
+
+const DRIVE_REPEAT_MS = 320;        // keep-alive while a direction is held
+const STOP_BEAT_MS    = 1200;       // idle STOP heartbeat
+
+function paintDrive(){
+  const running = driveCmd !== "stop";
+  const pad   = $("#dpad");
+  const core  = $("#padCore");
+  const badge = $("#padBadge");
+  if (pad){ pad.classList.toggle("live", running); pad.classList.toggle("stopping", !running); }
+  if (core){
+    core.classList.toggle("live", running);
+    core.classList.toggle("beat", !running);
+    $("#padCoreTxt").textContent = running ? driveCmd.toUpperCase() : "STOP";
+    $("#padCoreSub").textContent = running ? T("pad_run") : T("pad_idle");
+  }
+  if (badge){
+    badge.classList.toggle("run", running);
+    badge.classList.toggle("stop", !running);
+    $("#padBadgeTxt").textContent = running ? driveCmd.toUpperCase() : "STOP";
+  }
+  $$(".pad[data-act]").forEach(p => p.classList.toggle("hit", holdSet.has(p.dataset.act)));
+  $("#lastCmd").textContent = driveCmd.toUpperCase();
+}
+
+/* Send a drive command, but never spam the same one twice in a row. */
+function setDrive(cmd, {force = false} = {}){
+  if (cmd === driveCmd && !force) return;
+  driveCmd = cmd;
+  send(cmd);
+  paintDrive();
+}
+
+/* Recompute what should be transmitted from the active input sources.
+   The most recently pressed direction wins. */
+function syncDrive(){
+  holdSet.clear();
+  holdSrc.forEach(dir => { holdSet.delete(dir); holdSet.add(dir); });
+  const next = holdSet.size ? [...holdSet][holdSet.size - 1] : "stop";
+  setDrive(next);
+  clearInterval(repeatTimer); repeatTimer = null;
+  clearInterval(stopBeatTimer); stopBeatTimer = null;
+  if (next === "stop"){
+    // idle: heartbeat STOP so the robot always ends up halted
+    stopBeatTimer = setInterval(() => { if (!holdSet.size) send("stop"); }, STOP_BEAT_MS);
+  } else {
+    repeatTimer = setInterval(() => { if (holdSet.size) send(driveCmd); }, DRIVE_REPEAT_MS);
+  }
+  paintDrive();
+}
+
+function pressSrc(src, dir){ if (holdSrc.get(src) !== dir){ holdSrc.set(src, dir); syncDrive(); } }
+function releaseSrc(src){ if (holdSrc.delete(src)) syncDrive(); }
+function releaseAll(){
+  if (holdSrc.size){ holdSrc.clear(); syncDrive(); }
+  else setDrive("stop", {force:true});
+}
+
 function holdSend(el, action){
   const down = e => {
     if (e.pointerType !== "mouse") e.preventDefault();
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    el.classList.add("hit");
-    send(action);
-    $("#lastCmd").textContent = action.toUpperCase();
+    pressSrc("p:" + e.pointerId, action);
     if (el.setPointerCapture) try{ el.setPointerCapture(e.pointerId); }catch(_){}
   };
   const up = e => {
-    el.classList.remove("hit");
-    send("stop");
+    releaseSrc("p:" + (e && e.pointerId));
     if (e && e.pointerId != null && el.hasPointerCapture && el.hasPointerCapture(e.pointerId))
       try{ el.releasePointerCapture(e.pointerId); }catch(_){}
   };
@@ -2351,10 +2924,29 @@ function holdSend(el, action){
   el.addEventListener("pointerleave", up, {passive:true});
 }
 $$(".pad[data-act]").forEach(el => holdSend(el, el.dataset.act));
+
+/* centre core = immediate emergency stop */
+$("#padCore").addEventListener("pointerdown", e => {
+  e.preventDefault();
+  $("#padCore").classList.add("hit");
+  releaseAll();
+}, {passive:false});
+["pointerup","pointercancel","pointerleave"].forEach(ev =>
+  $("#padCore").addEventListener(ev, () => $("#padCore").classList.remove("hit"), {passive:true}));
+
+/* safety: never keep driving when the tab/window loses focus */
+addEventListener("blur", releaseAll);
+document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAll(); });
+/* a pointer released anywhere (even outside its button) frees only that pointer */
+["pointerup","pointercancel"].forEach(ev =>
+  addEventListener(ev, e => releaseSrc("p:" + e.pointerId), {passive:true}));
+
 $$(".ab[data-act]").forEach(el => el.onclick = () => {
-  send(el.dataset.act);
-  $("#lastCmd").textContent = el.dataset.act.toUpperCase();
-  if (el.dataset.act === "a" || el.dataset.act === "b") flashBoardBtn(el.dataset.act);
+  const act = el.dataset.act;
+  if (act === "stop"){ releaseAll(); return; }
+  send(act);
+  $("#lastCmd").textContent = act.toUpperCase();
+  if (act === "a" || act === "b") flashBoardBtn(act);
 });
 $("#s1").oninput = e => { $("#v1").textContent = e.target.value; sendCtl("c", e.target.value); };
 $("#s2").oninput = e => { $("#v2").textContent = e.target.value; sendCtl("x", e.target.value); };
@@ -2362,24 +2954,116 @@ $("#s2").oninput = e => { $("#v2").textContent = e.target.value; sendCtl("x", e.
 /* keyboard driving */
 const KEYS = {ArrowUp:"up", ArrowDown:"down", ArrowLeft:"left", ArrowRight:"right",
               w:"up", s:"down", a:"left", d:"right"};
-const held = new Set();
 addEventListener("keydown", e => {
-  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
+  if (e.key === " " || e.key === "Escape"){ releaseAll(); return; }   // panic stop
   const act = KEYS[e.key] || KEYS[e.key.toLowerCase()];
-  if (!act || held.has(act)) return;
-  held.add(act); send(act);
-  const pad = $('.pad[data-act="'+act+'"]'); pad && pad.classList.add("hit");
-  $("#lastCmd").textContent = act.toUpperCase();
+  if (!act || e.repeat) return;
+  e.preventDefault();
+  pressSrc("k:" + e.key.toLowerCase(), act);
 });
 addEventListener("keyup", e => {
   const act = KEYS[e.key] || KEYS[e.key.toLowerCase()];
-  if (!act || !held.has(act)) return;
-  held.delete(act); send("stop");
-  const pad = $('.pad[data-act="'+act+'"]'); pad && pad.classList.remove("hit");
+  if (act) releaseSrc("k:" + e.key.toLowerCase());
 });
 
+/* ============================================================
+   OUTPUT CONTROLS — lamp / fan / mode
+   UART out:  lamp:on | lamp:off | lamp:<0-100>
+              fan:on  | fan:off  | fan:<0-3>
+              mode:manual | mode:auto
+   ============================================================ */
+const OUT = Object.assign(
+  {lamp:false, lampLevel:0, fan:false, fanLevel:0, mode:"manual"},
+  (prefs.out || {})
+);
+const saveOut = () => { prefs.out = OUT; savePrefs(); };
+const FAN_LBL = ["0","1","2","3"];
+
+function paintOut(){
+  /* lamp */
+  const lamp = $("#outLamp");
+  lamp.classList.toggle("on", OUT.lamp);
+  $("#swLamp").classList.toggle("on", OUT.lamp);
+  $("#lampLevel").value = OUT.lampLevel;
+  $("#lampVal").textContent = OUT.lampLevel + "%";
+  $("#lampState").textContent = OUT.lamp ? T("on") + " · " + OUT.lampLevel + "%" : T("off");
+  /* fan */
+  const fan = $("#outFan");
+  fan.classList.toggle("on", OUT.fan);
+  fan.classList.toggle("spin", OUT.fan && OUT.fanLevel > 0);
+  $("#swFan").classList.toggle("on", OUT.fan);
+  $("#fanLevel").value = OUT.fanLevel;
+  $("#fanVal").textContent = FAN_LBL[OUT.fanLevel] || OUT.fanLevel;
+  $("#fanState").textContent = OUT.fan ? T("on") + " · " + T("o_speed") + " " + OUT.fanLevel : T("off");
+  /* mode */
+  $$("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.modeOut === OUT.mode));
+  $("#modeState").textContent = OUT.mode === "auto" ? T("o_auto") : T("o_manual");
+  /* summary chip */
+  const bits = [];
+  if (OUT.lamp) bits.push(T("o_lamp") + " " + OUT.lampLevel + "%");
+  if (OUT.fan)  bits.push(T("o_fan") + " " + OUT.fanLevel);
+  bits.push(OUT.mode === "auto" ? T("o_auto") : T("o_manual"));
+  $("#outState").textContent = bits.length ? bits.join(" · ") : T("o_none");
+}
+
+/* lamp */
+$("#swLamp").onclick = () => {
+  OUT.lamp = !OUT.lamp;
+  if (OUT.lamp && OUT.lampLevel === 0) OUT.lampLevel = 80;
+  send("lamp:" + (OUT.lamp ? "on" : "off"));
+  if (OUT.lamp) send("lamp:" + OUT.lampLevel);
+  saveOut(); paintOut();
+};
+$("#lampLevel").oninput = e => {
+  OUT.lampLevel = +e.target.value;
+  if (OUT.lampLevel > 0 && !OUT.lamp){ OUT.lamp = true; send("lamp:on"); }
+  if (OUT.lampLevel === 0 && OUT.lamp){ OUT.lamp = false; send("lamp:off"); }
+  send("lamp:" + OUT.lampLevel);
+  saveOut(); paintOut();
+};
+/* fan */
+$("#swFan").onclick = () => {
+  OUT.fan = !OUT.fan;
+  if (OUT.fan && OUT.fanLevel === 0) OUT.fanLevel = 2;
+  send("fan:" + (OUT.fan ? "on" : "off"));
+  if (OUT.fan) send("fan:" + OUT.fanLevel);
+  saveOut(); paintOut();
+};
+$("#fanLevel").oninput = e => {
+  OUT.fanLevel = +e.target.value;
+  if (OUT.fanLevel > 0 && !OUT.fan){ OUT.fan = true; send("fan:on"); }
+  if (OUT.fanLevel === 0 && OUT.fan){ OUT.fan = false; send("fan:off"); }
+  send("fan:" + OUT.fanLevel);
+  saveOut(); paintOut();
+};
+/* mode */
+$("#modeSeg").onclick = e => {
+  const b = e.target.closest("[data-mode-out]"); if (!b) return;
+  OUT.mode = b.dataset.modeOut;
+  send("mode:" + OUT.mode);
+  saveOut(); paintOut();
+};
+
+/* board can report its own output state back: lamp:on, fan:2, mode:auto … */
+function applyOutFromBoard(key, val){
+  const v = String(val).trim().toLowerCase();
+  if (key === "lamp"){
+    if (v === "on" || v === "off") OUT.lamp = (v === "on");
+    else if (!isNaN(+v)){ OUT.lampLevel = Math.max(0, Math.min(100, +v)); OUT.lamp = OUT.lampLevel > 0; }
+  } else if (key === "fan"){
+    if (v === "on" || v === "off") OUT.fan = (v === "on");
+    else if (!isNaN(+v)){ OUT.fanLevel = Math.max(0, Math.min(3, +v)); OUT.fan = OUT.fanLevel > 0; }
+  } else if (key === "mode"){
+    if (v === "auto" || v === "manual") OUT.mode = v;
+  } else return false;
+  saveOut(); paintOut();
+  return true;
+}
+paintOut();
+
 /* quick commands */
-const QUICK = ["up","down","left","right","stop","horn","a","b","led:0"];
+const QUICK = ["up","down","left","right","stop","horn","a","b","lamp:on","fan:2","mode:auto","led:0"];
 $("#quickCmds").innerHTML = QUICK.map(c=>'<button class="pill" data-cmd="'+c+'" style="cursor:pointer">'+c+"</button>").join("");
 $("#quickCmds").onclick = e => { const b = e.target.closest("[data-cmd]"); if (b) send(b.dataset.cmd); };
 $("#cmdSend").onclick = () => { const v = $("#cmdIn").value.trim(); if (v){ send(v); $("#cmdIn").value = ""; } };
@@ -2453,7 +3137,8 @@ function setDemo(on){
 const CODE = (() => {
 
 const C = { basic:"#1E90FF", input:"#C838C8", led:"#6B3FA0", music:"#E63022",
-            radio:"#E3008C", loops:"#00A34A", logic:"#0E9AA0", var:"#F08000" };
+            radio:"#E3008C", loops:"#00A34A", logic:"#0E9AA0", var:"#F08000",
+            pins:"#B36B00" };
 
 /* value helpers ------------------------------------------------ */
 const q  = s => '"' + String(s).replace(/\\/g,"\\\\").replace(/"/g,'\\"') + '"';
@@ -2554,6 +3239,16 @@ const DEFS = [
 {k:"bt_uart_write", cat:"radio", c:C.radio, f:[F.txt("suhu:24",1)],
   js:v=>['bluetooth.uartWriteString('+q(v[0])+' + "\\n")'],
   py:v=>["print("+qp(v[0])+")"]},
+/* ---- pins / outputs (lamp, fan, servo) ---- */
+{k:"pin_digital", cat:"pins", c:C.pins, f:[F.sel(["P0","P1","P2"],"P1"), F.sel(["1","0"],"1")],
+  js:v=>["pins.digitalWritePin(DigitalPin."+(v[0]||"P1")+", "+num(v[1],0)+")"],
+  py:v=>["pin"+String(v[0]||"P1").slice(1)+".write_digital("+num(v[1],0)+")"]},
+{k:"pin_analog", cat:"pins", c:C.pins, f:[F.sel(["P0","P1","P2"],"P2"), F.n(512)],
+  js:v=>["pins.analogWritePin(AnalogPin."+(v[0]||"P2")+", "+Math.max(0,Math.min(1023,num(v[1],0)))+")"],
+  py:v=>["pin"+String(v[0]||"P2").slice(1)+".write_analog("+Math.max(0,Math.min(1023,num(v[1],0)))+")"]},
+{k:"pin_servo", cat:"pins", c:C.pins, f:[F.sel(["P0","P1","P2"],"P0"), F.n(90)],
+  js:v=>["pins.servoWritePin(AnalogPin."+(v[0]||"P0")+", "+Math.max(0,Math.min(180,num(v[1],0)))+")"],
+  py:v=>["pin"+String(v[0]||"P0").slice(1)+".write_analog(int("+Math.max(0,Math.min(180,num(v[1],0)))+" / 180 * 102 + 25))"]},
 {k:"radio_group", cat:"radio", c:C.radio, needs:"radio", f:[F.n(1)],
   js:v=>["radio.setGroup("+num(v[0],1)+")"],
   py:v=>["radio.config(group="+num(v[0],1)+")","radio.on()"], top:true},
@@ -2587,7 +3282,7 @@ const DEFS = [
   py:v=>["display.show("+(SENSOR[v[0]]||SENSOR.temperature)[1]+")"]}
 ];
 const D = {}; DEFS.forEach(d => D[d.k] = d);
-const CATS = ["basic","input","led","music","radio","loops","logic","var"];
+const CATS = ["basic","input","led","music","pins","radio","loops","logic","var"];
 const SENSOR_LBL = { temperature:{id:"suhu",en:"temperature",ja:"\u6e29\u5ea6",zh:"\u6e29\u5ea6",es:"temperatura"},
   light:{id:"cahaya",en:"light",ja:"\u660e\u308b\u3055",zh:"\u5149\u7ebf",es:"luz"},
   compass:{id:"kompas",en:"compass",ja:"\u65b9\u4f4d",zh:"\u6307\u5357\u9488",es:"br\u00fajula"},
@@ -3008,6 +3703,231 @@ return {init, refresh: () => { palette(); renderProg(); }, renderCode};
 window.renderCode = () => CODE.refresh();
 
 /* ============================================================
+   AUTH — email/password + Sign in with Google
+   Accounts live in localStorage (no backend). Google uses the real
+   Google Identity Services library when a client ID is configured and
+   the page is online; otherwise it falls back to a local demo account.
+   ============================================================ */
+const AUTH = (() => {
+  const UKEY = "iconnect.users";     // registered accounts
+  const SKEY = "iconnect.session";   // signed-in user
+
+  /* Put your OAuth client ID here to enable real Google Sign-In.
+     Get one at https://console.cloud.google.com/apis/credentials
+     (Web application → Authorised JavaScript origins = this site's origin). */
+  const GOOGLE_CLIENT_ID = "";
+
+  const read  = k => { try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } };
+  const write = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+  const users = () => read(UKEY) || {};
+
+  /* tiny non-cryptographic digest — enough to avoid storing plaintext locally */
+  const hash = s => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(36);
+  };
+  const validMail = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+  const initials = n => (String(n || "?").trim().split(/\s+/).slice(0,2).map(w => w[0]).join("") || "?").toUpperCase();
+
+  let user = read(SKEY);
+  let tab  = "login";
+
+  /* ---------- UI helpers ---------- */
+  const box = () => $("#auth");
+  function msg(text, kind = "err"){
+    const el = $("#authMsg");
+    el.className = "auth-msg show " + kind;
+    el.textContent = text;
+  }
+  const clearMsg = () => { $("#authMsg").className = "auth-msg"; $("#authMsg").textContent = ""; };
+
+  function paintAvatar(el, u){
+    if (!el) return;
+    if (u && u.picture){
+      el.style.background = "url(" + u.picture + ") center/cover no-repeat";
+      el.textContent = "";
+    } else {
+      el.style.background = "";
+      el.textContent = initials(u && u.name);
+    }
+  }
+
+  function paintUser(){
+    const on = !!user;
+    $("#acct").style.display = on ? "" : "none";
+    if (!on) return;
+    $("#acctName").textContent  = (user.name || user.email || "").split(" ")[0];
+    $("#acctName2").textContent = user.name || "—";
+    $("#acctMail").textContent  = user.email || "—";
+    $("#acctProv").textContent  = user.provider === "google" ? "Google" : "Email";
+    paintAvatar($("#acctAv"),  user);
+    paintAvatar($("#acctAv2"), user);
+  }
+
+  function setTab(t){
+    tab = t;
+    clearMsg();
+    $$("#authTabs button").forEach(b => b.classList.toggle("on", b.dataset.auth === t));
+    $("#fldName").classList.toggle("hide", t !== "signup");
+    $("#authTitle").textContent  = T(t === "signup" ? "a_signup_t" : "a_login_t");
+    $("#authSub").textContent    = T(t === "signup" ? "a_signup_p" : "a_login_p");
+    $("#authSubmit").textContent = T(t === "signup" ? "a_signup" : "a_login");
+    $("#authSwapTxt").textContent= T(t === "signup" ? "a_have_acct" : "a_no_acct");
+    $("#authSwap").textContent   = T(t === "signup" ? "a_login" : "a_signup");
+    $("#auPass").autocomplete    = t === "signup" ? "new-password" : "current-password";
+    $$(".fld").forEach(f => f.classList.remove("bad"));
+  }
+
+  function show(){
+    box().classList.add("show");
+    document.body.style.overflow = "hidden";
+    setTab("login");
+    setTimeout(() => renderGoogle(), 60);
+  }
+  function hide(){
+    box().classList.remove("show");
+    document.body.style.overflow = "";
+  }
+
+  /* ---------- session ---------- */
+  function signIn(u, {greet = true} = {}){
+    user = u;
+    write(SKEY, u);
+    paintUser();
+    hide();
+    if (greet){
+      toast(T("a_hi") + ", " + (u.name || u.email).split(" ")[0] + "!", "ok");
+      log("Signed in as " + u.email + " (" + (u.provider || "email") + ")");
+    }
+  }
+  function signOut(){
+    log("Signed out: " + (user && user.email));
+    user = null;
+    localStorage.removeItem(SKEY);
+    $("#acctMenu").classList.remove("show");
+    paintUser();
+    toast(T("a_bye"));
+    show();
+  }
+
+  /* ---------- email / password ---------- */
+  function submit(e){
+    e.preventDefault();
+    clearMsg();
+    $$(".fld").forEach(f => f.classList.remove("bad"));
+    const name = $("#auName").value.trim();
+    const mail = $("#auMail").value.trim().toLowerCase();
+    const pass = $("#auPass").value;
+    const db   = users();
+
+    if (tab === "signup" && !name){ $("#fldName").classList.add("bad"); return msg(T("a_err_name")); }
+    if (!validMail(mail)){ $("#auMail").closest(".fld").classList.add("bad"); return msg(T("a_err_mail")); }
+    if (pass.length < 6){ $("#auPass").closest(".fld").classList.add("bad"); return msg(T("a_err_pass")); }
+
+    if (tab === "signup"){
+      if (db[mail]) return msg(T("a_err_exists"));
+      db[mail] = {name, email:mail, pass:hash(pass), provider:"email", at:Date.now()};
+      write(UKEY, db);
+      msg(T("a_ok_signup"), "ok");
+      setTimeout(() => signIn({name, email:mail, provider:"email"}), 420);
+    } else {
+      const rec = db[mail];
+      if (!rec) return msg(T("a_err_none"));
+      if (rec.pass !== hash(pass)){ $("#auPass").closest(".fld").classList.add("bad"); return msg(T("a_err_wrong")); }
+      signIn({name:rec.name, email:rec.email, provider:"email"});
+    }
+  }
+
+  /* ---------- Google Sign-In ---------- */
+  const jwtPayload = t => {
+    try{
+      const p = t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+      return JSON.parse(decodeURIComponent(escape(atob(p))));
+    }catch(e){ return null; }
+  };
+
+  function onGoogleCredential(res){
+    const p = jwtPayload(res.credential);
+    if (!p) return msg(T("a_err_mail"));
+    const db = users();
+    db[p.email] = {name:p.name, email:p.email, picture:p.picture, provider:"google", at:Date.now()};
+    write(UKEY, db);
+    signIn({name:p.name, email:p.email, picture:p.picture, provider:"google"});
+  }
+
+  let gsiReady = false;
+  function renderGoogle(){
+    if (!GOOGLE_CLIENT_ID || !window.google || !google.accounts || !google.accounts.id) return;
+    try{
+      if (!gsiReady){
+        google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID, callback:onGoogleCredential});
+        gsiReady = true;
+      }
+      const host = $("#gsiHost");
+      host.innerHTML = "";
+      google.accounts.id.renderButton(host, {
+        theme: prefs.theme === "dark" ? "filled_black" : "outline",
+        size:"large", shape:"pill", text:"continue_with", width:340
+      });
+      $("#googleBtn").classList.add("hide");   // real button replaces the mock
+    }catch(err){ log("GSI init failed: " + err.message, "err"); }
+  }
+
+  /* fallback used when no client ID is set or the GSI script is unreachable */
+  function googleFallback(){
+    if (GOOGLE_CLIENT_ID && window.google && google.accounts && google.accounts.id){
+      try{ google.accounts.id.prompt(); return; }catch(e){}
+    }
+    const mail = (prompt(T("a_google") + " — " + T("a_email"), "") || "").trim().toLowerCase();
+    if (!mail) return;
+    if (!validMail(mail)) return msg(T("a_err_mail"));
+    const db = users();
+    const name = (db[mail] && db[mail].name) || mail.split("@")[0].replace(/[._-]+/g," ")
+      .replace(/\b\w/g, c => c.toUpperCase());
+    db[mail] = {name, email:mail, provider:"google", at:Date.now()};
+    write(UKEY, db);
+    log("Google Sign-In (local demo) for " + mail);
+    signIn({name, email:mail, provider:"google"});
+  }
+
+  /* load the GSI library only when a client ID is configured */
+  function loadGsi(){
+    if (!GOOGLE_CLIENT_ID) return;
+    const s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client";
+    s.async = true; s.defer = true;
+    s.onload  = () => renderGoogle();
+    s.onerror = () => log("Google Identity Services could not be loaded", "err");
+    document.head.appendChild(s);
+  }
+
+  /* ---------- wiring ---------- */
+  function init(){
+    const logo = $("#ovCore img");
+    if (logo) $("#authLogo").src = logo.src;
+
+    $("#authForm").addEventListener("submit", submit);
+    $$("#authTabs button").forEach(b => b.onclick = () => setTab(b.dataset.auth));
+    $("#authSwap").onclick  = () => setTab(tab === "signup" ? "login" : "signup");
+    $("#googleBtn").onclick = googleFallback;
+
+    $("#acctBtn").onclick = e => { e.stopPropagation(); $("#acctMenu").classList.toggle("show"); };
+    $("#signOutBtn").onclick = signOut;
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#acct")) $("#acctMenu").classList.remove("show");
+    });
+
+    paintUser();
+    loadGsi();
+    if (!user) show(); else log("Session restored: " + user.email);
+  }
+
+  return {init, show, signOut, get user(){ return user; }, retheme: renderGoogle, relang: () => { if (box().classList.contains("show")) setTab(tab); paintUser(); }};
+})();
+window.AUTH = AUTH;   // top-level `const` is not a window property in classic scripts
+
+/* ============================================================
    BOOT
    ============================================================ */
 $("#selSfx").onchange = e => { prefs.sfx = e.target.value; savePrefs(); SFX.unlock(); SFX.play("blip"); };
@@ -3022,7 +3942,10 @@ renderLog();
 renderSensors();
 if (prefs.demo) setDemo(true);
 CODE.init();
-log("ICONNECT v2.1 ready");
+paintOut();
+paintDrive();
+AUTH.init();
+log("ICONNECT v2.2 ready");
 if (!navigator.bluetooth) log("Web Bluetooth not supported in this browser", "err");
 
 /* ---------- boot splash ---------- */
