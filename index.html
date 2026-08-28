@@ -90,6 +90,112 @@ body::after{
   background:radial-gradient(circle, var(--brand-soft) 0%, transparent 62%);
   filter:blur(18px);opacity:.9;
 }
+/* ============================================================
+   ANIMATED BACKDROP — drifting orbs, floating LEDs, slow scan
+   Pure transform/opacity animation so it stays cheap on the GPU.
+   ============================================================ */
+#bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+/* soft brand-coloured orbs that drift slowly around the page */
+#bgfx .orb{
+  position:absolute;border-radius:50%;filter:blur(60px);
+  opacity:.5;will-change:transform;
+}
+html[data-theme="light"] #bgfx .orb{opacity:.42;filter:blur(70px)}
+#bgfx .orb.o1{
+  width:520px;height:520px;top:-160px;left:-120px;
+  background:radial-gradient(circle,rgba(13,128,242,.55),transparent 68%);
+  animation:drift1 34s var(--ease) infinite;
+}
+#bgfx .orb.o2{
+  width:440px;height:440px;top:38%;right:-140px;
+  background:radial-gradient(circle,rgba(124,92,255,.45),transparent 68%);
+  animation:drift2 42s var(--ease) infinite;
+}
+#bgfx .orb.o3{
+  width:380px;height:380px;bottom:-150px;left:32%;
+  background:radial-gradient(circle,rgba(22,179,100,.34),transparent 68%);
+  animation:drift3 38s var(--ease) infinite;
+}
+@keyframes drift1{
+  0%,100%{transform:translate3d(0,0,0) scale(1)}
+  33%{transform:translate3d(90px,60px,0) scale(1.12)}
+  66%{transform:translate3d(40px,120px,0) scale(.95)}
+}
+@keyframes drift2{
+  0%,100%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(-120px,-70px,0) scale(1.15)}
+}
+@keyframes drift3{
+  0%,100%{transform:translate3d(0,0,0) scale(1)}
+  40%{transform:translate3d(80px,-60px,0) scale(1.08)}
+  75%{transform:translate3d(-60px,-20px,0) scale(.94)}
+}
+/* micro:bit style LED squares floating upward */
+#bgfx .led{
+  position:absolute;width:6px;height:9px;border-radius:2px;
+  background:var(--brand);opacity:0;
+  box-shadow:0 0 12px currentColor;color:var(--brand);
+  will-change:transform,opacity;
+  animation:ledFloat linear infinite;
+}
+#bgfx .led.v{background:var(--violet);color:var(--violet)}
+#bgfx .led.g{background:var(--ok);color:var(--ok)}
+#bgfx .led.a{background:var(--warn);color:var(--warn)}
+@keyframes ledFloat{
+  0%  {transform:translate3d(0,110vh,0) scale(.7);opacity:0}
+  10% {opacity:.55}
+  85% {opacity:.4}
+  100%{transform:translate3d(var(--dx,20px),-12vh,0) scale(1);opacity:0}
+}
+/* a single slow scan line, like a sensor sweep */
+#bgfx .scan{
+  position:absolute;left:0;right:0;height:1px;top:0;
+  background:linear-gradient(90deg,transparent,var(--brand-line),transparent);
+  opacity:.5;animation:scanY 11s linear infinite;will-change:transform;
+}
+@keyframes scanY{0%{transform:translateY(-5vh)}100%{transform:translateY(105vh)}}
+
+/* ============================================================
+   CUSTOM CURSOR
+   ============================================================ */
+html.cur-on,html.cur-on *{cursor:none !important}
+.cur{
+  position:fixed;top:0;left:0;z-index:9999;pointer-events:none;
+  opacity:0;transition:opacity .25s var(--ease);
+}
+html.cur-on .cur.ready{opacity:1}
+.cur-dot{
+  width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;
+  background:var(--brand);
+  transition:width .18s var(--ease), height .18s var(--ease),
+             margin .18s var(--ease), background .18s var(--ease), opacity .18s;
+}
+.cur-ring{
+  width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+  border:1.5px solid var(--brand-line);
+  transition:width .22s var(--ease-out), height .22s var(--ease-out),
+             margin .22s var(--ease-out), border-color .22s var(--ease),
+             background .22s var(--ease), border-radius .22s var(--ease-out);
+}
+/* over a clickable element the ring swells and fills faintly */
+.cur-ring.hot{
+  width:46px;height:46px;margin:-23px 0 0 -23px;
+  border-color:var(--brand);background:var(--brand-soft);
+}
+.cur-dot.hot{width:5px;height:5px;margin:-2.5px 0 0 -2.5px}
+/* pressed */
+.cur-ring.down{width:24px;height:24px;margin:-12px 0 0 -12px;border-color:var(--brand)}
+.cur-dot.down{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}
+/* over text fields the ring becomes a slim caret bar */
+.cur-ring.text{
+  width:2px;height:22px;margin:-11px 0 0 -1px;border-radius:1px;
+  background:var(--brand);border-color:transparent;
+}
+.cur-dot.text{opacity:0}
+/* danger affordances (STOP, disconnect, sign out) turn the cursor red */
+.cur-ring.warn{border-color:var(--err);background:var(--err-soft)}
+.cur-dot.warn{background:var(--err)}
+
 ::selection{background:var(--brand);color:#fff}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 a{color:var(--brand);text-decoration:none}
@@ -458,7 +564,13 @@ main{flex:1;padding:26px 22px 90px;max-width:1180px;width:100%;margin:0 auto}
 .auth{
   position:fixed;inset:0;z-index:300;display:none;
   align-items:center;justify-content:center;padding:22px;
-  background:var(--bg);overflow:auto;
+  /* translucent so the animated backdrop stays visible behind the card */
+  background:color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  overflow:auto;
+}
+@supports not (background:color-mix(in srgb,red 50%,transparent)){
+  .auth{background:var(--bg)}
 }
 .auth.show{display:flex;animation:panelIn .4s var(--ease-out)}
 .auth::before{
@@ -1143,12 +1255,28 @@ html[data-theme="light"]{
   .acct-btn{padding:3px;width:34px;justify-content:center}
   .auth-card{padding:26px 20px 22px}
 }
+/* the custom cursor only makes sense for a real pointer */
+@media (hover:none),(pointer:coarse){
+  html.cur-on,html.cur-on *{cursor:auto !important}
+  .cur{display:none !important}
+}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  #bgfx{display:none}
 }
 </style>
 </head>
 <body>
+<!-- ==================== ANIMATED BACKDROP ==================== -->
+<div id="bgfx" aria-hidden="true">
+  <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+  <span class="scan"></span>
+</div>
+
+<!-- ==================== CUSTOM CURSOR ==================== -->
+<div class="cur cur-ring" id="curRing" aria-hidden="true"></div>
+<div class="cur cur-dot"  id="curDot"  aria-hidden="true"></div>
+
 <!-- ==================== BOOT SPLASH ==================== -->
 <div id="boot">
   <div class="boot-in">
@@ -2721,13 +2849,27 @@ function updateStatus(){
   if (on || prefs.demo) stopIdle(); else startIdle();
 }
 
-async function send(text){
-  sfx("blip");
-  log("→ " + text, "tx");
+/* Automatic traffic (keep-alive repeats, the idle STOP heartbeat) passes
+   {auto:true}: it still reaches the board, but stays silent so it can never
+   flood the log, the TX counter, the sound effects or the toasts. */
+let notxAt = 0;                       // last time the "not connected" toast fired
+const NOTX_COOLDOWN = 6000;
+
+async function send(text, {auto = false} = {}){
+  if (!auto){
+    sfx("blip");
+    log("→ " + text, "tx");
+  }
   if (prefs.demo) return;
-  if (!txChar){ toast(T("toast_notx"), "err"); return; }
+  if (!txChar){
+    if (!auto && Date.now() - notxAt > NOTX_COOLDOWN){
+      notxAt = Date.now();
+      toast(T("toast_notx"), "err");
+    }
+    return;
+  }
   try{ await txChar.writeValue(new TextEncoder().encode(text + "\n")); }
-  catch(err){ log("TX error: " + err.message, "err"); }
+  catch(err){ if (!auto) log("TX error: " + err.message, "err"); }
 }
 const sendCtl = (p,v) => send(p + v);
 
@@ -2864,7 +3006,8 @@ let repeatTimer = null;             // re-sends the active direction (keep-alive
 let stopBeatTimer = null;           // re-sends STOP while idle (safety heartbeat)
 
 const DRIVE_REPEAT_MS = 320;        // keep-alive while a direction is held
-const STOP_BEAT_MS    = 1200;       // idle STOP heartbeat
+const STOP_BEAT_MS    = 1200;       // spacing of the safety STOP repeats
+const STOP_BEATS      = 2;          // how many STOP repeats after releasing
 
 function paintDrive(){
   const running = driveCmd !== "stop";
@@ -2905,10 +3048,17 @@ function syncDrive(){
   clearInterval(repeatTimer); repeatTimer = null;
   clearInterval(stopBeatTimer); stopBeatTimer = null;
   if (next === "stop"){
-    // idle: heartbeat STOP so the robot always ends up halted
-    stopBeatTimer = setInterval(() => { if (!holdSet.size) send("stop"); }, STOP_BEAT_MS);
+    /* Idle: repeat STOP a few times so a dropped packet can't leave the robot
+       driving, then go quiet — an endless heartbeat would spam forever. */
+    let beats = STOP_BEATS;
+    stopBeatTimer = setInterval(() => {
+      if (holdSet.size || --beats < 0){ clearInterval(stopBeatTimer); stopBeatTimer = null; return; }
+      send("stop", {auto:true});
+    }, STOP_BEAT_MS);
   } else {
-    repeatTimer = setInterval(() => { if (holdSet.size) send(driveCmd); }, DRIVE_REPEAT_MS);
+    repeatTimer = setInterval(() => {
+      if (holdSet.size) send(driveCmd, {auto:true});
+    }, DRIVE_REPEAT_MS);
   }
   paintDrive();
 }
@@ -2962,8 +3112,19 @@ $$(".ab[data-act]").forEach(el => el.onclick = () => {
   $("#lastCmd").textContent = act.toUpperCase();
   if (act === "a" || act === "b") flashBoardBtn(act);
 });
-$("#s1").oninput = e => { $("#v1").textContent = e.target.value; sendCtl("c", e.target.value); };
-$("#s2").oninput = e => { $("#v2").textContent = e.target.value; sendCtl("x", e.target.value); };
+/* Sliders fire on every pixel of the drag. Stream the intermediate values
+   quietly (so the log/toasts stay readable) and announce only the value the
+   user settles on. */
+function bindServo(sel, out, prefix){
+  const el = $(sel);
+  el.oninput = e => {
+    $(out).textContent = e.target.value;
+    send(prefix + e.target.value, {auto:true});
+  };
+  el.onchange = e => send(prefix + e.target.value);   // final, logged value
+}
+bindServo("#s1", "#v1", "c");
+bindServo("#s2", "#v2", "x");
 
 /* keyboard driving */
 const KEYS = {ArrowUp:"up", ArrowDown:"down", ArrowLeft:"left", ArrowRight:"right",
@@ -3029,13 +3190,15 @@ $("#swLamp").onclick = () => {
   if (OUT.lamp) send("lamp:" + OUT.lampLevel);
   saveOut(); paintOut();
 };
+/* streaming while dragging stays quiet; the released value is logged */
 $("#lampLevel").oninput = e => {
   OUT.lampLevel = +e.target.value;
-  if (OUT.lampLevel > 0 && !OUT.lamp){ OUT.lamp = true; send("lamp:on"); }
-  if (OUT.lampLevel === 0 && OUT.lamp){ OUT.lamp = false; send("lamp:off"); }
-  send("lamp:" + OUT.lampLevel);
+  if (OUT.lampLevel > 0 && !OUT.lamp){ OUT.lamp = true; send("lamp:on", {auto:true}); }
+  if (OUT.lampLevel === 0 && OUT.lamp){ OUT.lamp = false; send("lamp:off", {auto:true}); }
+  send("lamp:" + OUT.lampLevel, {auto:true});
   saveOut(); paintOut();
 };
+$("#lampLevel").onchange = () => send("lamp:" + OUT.lampLevel);
 /* fan */
 $("#swFan").onclick = () => {
   OUT.fan = !OUT.fan;
@@ -3046,11 +3209,12 @@ $("#swFan").onclick = () => {
 };
 $("#fanLevel").oninput = e => {
   OUT.fanLevel = +e.target.value;
-  if (OUT.fanLevel > 0 && !OUT.fan){ OUT.fan = true; send("fan:on"); }
-  if (OUT.fanLevel === 0 && OUT.fan){ OUT.fan = false; send("fan:off"); }
-  send("fan:" + OUT.fanLevel);
+  if (OUT.fanLevel > 0 && !OUT.fan){ OUT.fan = true; send("fan:on", {auto:true}); }
+  if (OUT.fanLevel === 0 && OUT.fan){ OUT.fan = false; send("fan:off", {auto:true}); }
+  send("fan:" + OUT.fanLevel, {auto:true});
   saveOut(); paintOut();
 };
+$("#fanLevel").onchange = () => send("fan:" + OUT.fanLevel);
 /* mode */
 $("#modeSeg").onclick = e => {
   const b = e.target.closest("[data-mode-out]"); if (!b) return;
@@ -3917,6 +4081,106 @@ const AUTH = (() => {
           }};
 })();
 window.AUTH = AUTH;   // top-level `const` is not a window property in classic scripts
+
+/* ============================================================
+   ANIMATED BACKDROP — floating micro:bit LEDs
+   ============================================================ */
+/* media-query helper that degrades safely where matchMedia is missing */
+const mq = (q, fallback = false) => {
+  try{ return window.matchMedia ? window.matchMedia(q).matches : fallback; }
+  catch(e){ return fallback; }
+};
+
+(function buildBgFx(){
+  const host = $("#bgfx");
+  if (!host) return;
+  if (mq("(prefers-reduced-motion: reduce)")) return;
+
+  const TONES = ["", "v", "g", "a"];
+  const COUNT = innerWidth < 720 ? 12 : 22;
+  const frag = document.createDocumentFragment();
+
+  for (let i = 0; i < COUNT; i++){
+    const el = document.createElement("span");
+    el.className = "led " + TONES[(Math.random() * TONES.length) | 0];
+    el.style.left            = (Math.random() * 100).toFixed(2) + "%";
+    el.style.setProperty("--dx", ((Math.random() * 120) - 60).toFixed(0) + "px");
+    el.style.animationDuration = (16 + Math.random() * 20).toFixed(1) + "s";
+    el.style.animationDelay    = (-Math.random() * 30).toFixed(1) + "s";
+    frag.appendChild(el);
+  }
+  host.appendChild(frag);
+})();
+
+/* ============================================================
+   CUSTOM CURSOR
+   Two layers (a dot that tracks exactly + a ring that eases behind)
+   driven by one rAF loop, so it stays smooth without layout thrash.
+   ============================================================ */
+(function customCursor(){
+  const dot = $("#curDot"), ring = $("#curRing");
+  if (!dot || !ring) return;
+  /* touch devices keep the native cursor (assume fine pointer if unknown) */
+  if (!mq("(hover: hover) and (pointer: fine)", true)) return;
+
+  const root = document.documentElement;
+  root.classList.add("cur-on");
+  /* users who asked for less motion get a cursor that snaps instead of trailing */
+  const EASE = mq("(prefers-reduced-motion: reduce)") ? 1 : 0.19;
+
+  const HOT  = 'a,button,.tab,.mode,.pad,.pad-core,.ab,.px,.sw,.pill,.blk-item,.of-card,.ct,.seg button,.chip,.acct-btn,[data-cmd],[role="button"],summary';
+  const TXT  = 'input:not([type=range]),textarea,select,[contenteditable="true"]';
+  const WARN = '#connectBtn.btn-danger,.btn-danger,.pad-core,[data-act="stop"],#signOutBtn,#logClear,#ledClear,#blkClear';
+
+  let x = innerWidth / 2, y = innerHeight / 2;   // target (real pointer)
+  let rx = x, ry = y;                            // ring position (eased)
+  let shown = false, raf = 0;
+
+  const move = e => {
+    x = e.clientX; y = e.clientY;
+    if (!shown){
+      shown = true;
+      rx = x; ry = y;                            // avoid a fly-in from the corner
+      dot.classList.add("ready"); ring.classList.add("ready");
+    }
+    const t = e.target;
+    if (!(t instanceof Element)) return;
+    const isText = !!t.closest(TXT);
+    const isHot  = !isText && !!t.closest(HOT);
+    const isWarn = isHot && !!t.closest(WARN);
+    ring.classList.toggle("hot",  isHot);
+    dot .classList.toggle("hot",  isHot);
+    ring.classList.toggle("text", isText);
+    dot .classList.toggle("text", isText);
+    ring.classList.toggle("warn", isWarn);
+    dot .classList.toggle("warn", isWarn);
+  };
+
+  const setDown = on => { ring.classList.toggle("down", on); dot.classList.toggle("down", on); };
+  const hide = () => { shown = false; dot.classList.remove("ready"); ring.classList.remove("ready"); };
+
+  addEventListener("pointermove", move, {passive:true});
+  addEventListener("pointerdown", e => { move(e); setDown(true); }, {passive:true});
+  addEventListener("pointerup",   () => setDown(false), {passive:true});
+  addEventListener("pointerleave", hide, {passive:true});
+  addEventListener("blur", hide);
+  document.addEventListener("mouseleave", hide, {passive:true});
+
+  const tick = () => {
+    rx += (x - rx) * EASE;                        // ring trails the dot slightly
+    ry += (y - ry) * EASE;
+    dot .style.transform = "translate3d(" + x  + "px," + y  + "px,0)";
+    ring.style.transform = "translate3d(" + rx.toFixed(2) + "px," + ry.toFixed(2) + "px,0)";
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+
+  /* pause the loop while the tab is hidden */
+  document.addEventListener("visibilitychange", () => {
+    cancelAnimationFrame(raf);
+    if (!document.hidden) raf = requestAnimationFrame(tick);
+  });
+})();
 
 /* ============================================================
    BOOT
