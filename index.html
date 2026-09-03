@@ -270,36 +270,210 @@ header{
 .btn-sm{height:32px;padding:0 13px;font-size:12.5px;border-radius:9px}
 
 /* ============================================================
-   TABS
+   SIDEBAR & LAYOUT (NAVIGATION OPTIONS ON THE LEFT)
    ============================================================ */
-.tabbar{
-  position:sticky;top:var(--header-h);z-index:55;
-  display:flex;align-items:center;gap:2px;
-  padding:9px 22px;overflow-x:auto;scrollbar-width:none;
-  background:var(--glass);backdrop-filter:blur(22px) saturate(180%);
-  -webkit-backdrop-filter:blur(22px) saturate(180%);
-  border-bottom:1px solid var(--line);
+.app-layout{
+  display:flex;
+  flex:1;
+  width:100%;
+  min-height:calc(100vh - var(--header-h));
+  position:relative;
 }
-.tabbar::-webkit-scrollbar{display:none}
+
+.sidebar{
+  width:248px;
+  flex-shrink:0;
+  position:sticky;
+  top:var(--header-h);
+  height:calc(100vh - var(--header-h));
+  background:var(--glass);
+  backdrop-filter:blur(22px) saturate(180%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  border-right:1px solid var(--line);
+  padding:20px 14px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  z-index:55;
+  overflow-y:auto;
+  scrollbar-width:thin;
+  transition:width .25s var(--ease), transform .25s var(--ease), background .35s var(--ease);
+}
+
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+
+.nav-section-title{
+  font-size:10.5px;
+  font-weight:750;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--txt-3);
+  padding:0 10px 2px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.nav-section-title::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--line);
+  opacity:.7;
+}
+
+.tabbar{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  width:100%;
+}
+
 .tab{
-  position:relative;display:inline-flex;align-items:center;gap:8px;
-  height:34px;padding:0 14px;border-radius:9px;border:none;background:transparent;
-  font-size:13.5px;font-weight:600;color:var(--txt-3);cursor:pointer;white-space:nowrap;
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  width:100%;
+  height:42px;
+  padding:0 14px;
+  border-radius:var(--radius-xs, 10px);
+  border:1px solid transparent;
+  background:transparent;
+  font-size:13.5px;
+  font-weight:650;
+  color:var(--txt-2);
+  cursor:pointer;
+  white-space:nowrap;
+  text-align:left;
   transition:.2s var(--ease);
 }
-.tab svg{width:15px;height:15px}
-.tab:hover{color:var(--txt-2);background:var(--surface-2)}
-.tab.active{color:var(--brand);background:var(--brand-soft)}
+
+.tab svg{
+  width:17px;
+  height:17px;
+  flex-shrink:0;
+  opacity:.75;
+  transition:transform .2s var(--ease), opacity .2s var(--ease), color .2s var(--ease);
+}
+
+.tab:hover{
+  color:var(--txt);
+  background:var(--surface-2);
+  border-color:var(--line);
+}
+
+.tab:hover svg{
+  opacity:1;
+  transform:translateX(2px);
+  color:var(--brand);
+}
+
+.tab.active{
+  color:var(--brand);
+  background:var(--brand-soft);
+  border-color:var(--brand-line);
+  font-weight:700;
+}
+
+.tab.active svg{
+  opacity:1;
+  color:var(--brand);
+}
+
+.tab.active::before{
+  content:"";
+  position:absolute;
+  left:-1px;
+  top:9px;
+  bottom:9px;
+  width:3.5px;
+  border-radius:0 4px 4px 0;
+  background:var(--brand);
+  box-shadow:0 0 10px var(--brand-line);
+}
+
 .tab .badge{
-  min-width:17px;height:17px;padding:0 5px;border-radius:99px;
-  background:var(--brand);color:#fff;font-size:10px;font-weight:700;
-  display:grid;place-items:center;
+  margin-left:auto;
+  min-width:18px;
+  height:18px;
+  padding:0 6px;
+  border-radius:99px;
+  background:var(--brand);
+  color:#fff;
+  font-size:10px;
+  font-weight:750;
+  display:grid;
+  place-items:center;
+}
+
+.sidebar-footer{
+  margin-top:auto;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.sidebar-card{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  border-radius:var(--radius-xs, 10px);
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  transition:border-color .2s var(--ease), background .2s var(--ease);
+}
+
+.sidebar-card:hover{
+  border-color:var(--line-strong);
+}
+
+.sc-icon{
+  width:28px;
+  height:28px;
+  border-radius:8px;
+  display:grid;
+  place-items:center;
+  background:var(--brand-soft);
+  color:var(--brand);
+  flex-shrink:0;
+}
+
+.sc-icon svg{width:14px;height:14px}
+
+.sc-info{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  line-height:1.25;
+}
+
+.sc-title{
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--txt);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.sc-sub{
+  font-size:10.5px;
+  color:var(--txt-3);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  margin-top:1px;
 }
 
 /* ============================================================
    LAYOUT
    ============================================================ */
-main{flex:1;padding:26px 22px 90px;max-width:1180px;width:100%;margin:0 auto}
+main{flex:1;min-width:0;padding:26px 36px 90px;max-width:1200px;width:100%;margin:0 auto}
 .panel{display:none;animation:panelIn .42s var(--ease-out)}
 .panel.active{display:block}
 @keyframes panelIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -332,7 +506,7 @@ main{flex:1;padding:26px 22px 90px;max-width:1180px;width:100%;margin:0 auto}
 .ic.r{background:var(--err-soft);color:var(--err)}
 
 /* ============================================================
-   MODE PICKER
+   MODE PICKER — 3 LARGE INTERACTIVE MODES
    ============================================================ */
 .hero{
   display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:center;
@@ -349,34 +523,126 @@ main{flex:1;padding:26px 22px 90px;max-width:1180px;width:100%;margin:0 auto}
 .stat b{display:block;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .stat span{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--txt-3)}
 
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.modes-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  margin-bottom:14px;flex-wrap:wrap;
+}
+.modes-sub-hint{
+  font-size:12px;color:var(--txt-3);font-weight:550;
+}
+
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
 .mode{
   position:relative;text-align:left;cursor:pointer;overflow:hidden;
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);
-  padding:20px;box-shadow:var(--shadow);
-  transition:.32s var(--ease-out);
+  background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius-lg);
+  padding:22px 20px;box-shadow:var(--shadow);
+  transition:all .28s var(--ease-out);
+  display:flex;flex-direction:column;min-height:195px;
 }
 .mode::after{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(140deg, var(--brand-soft), transparent 55%);
   opacity:0;transition:.32s var(--ease);
 }
-.mode:hover{transform:translateY(-5px);border-color:var(--brand-line);box-shadow:var(--shadow-lg)}
+.mode:hover{transform:translateY(-4px);border-color:var(--brand-line);box-shadow:var(--shadow-lg)}
 .mode:hover::after{opacity:1}
+.mode.active{
+  border-color:var(--brand);
+  background:linear-gradient(160deg, var(--brand-soft), var(--surface));
+  box-shadow:0 0 0 2px var(--brand-line), var(--shadow-lg);
+}
+.mode.active::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg, var(--brand), var(--violet));
+}
+.mode-top{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;
+}
 .mode-n{
-  position:absolute;top:16px;right:18px;font-size:34px;font-weight:800;
-  color:var(--txt);opacity:.07;letter-spacing:-.04em;
+  font-size:24px;font-weight:850;color:var(--txt-3);opacity:.35;
+  letter-spacing:-.03em;font-family:var(--fm);
 }
-.mode .ic{width:40px;height:40px;border-radius:12px;margin-bottom:36px}
-.mode .ic svg{width:20px;height:20px}
-.mode h3{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
-.mode p{font-size:12.5px;color:var(--txt-2);margin-top:6px;line-height:1.55;min-height:38px}
+.mode.active .mode-n{color:var(--brand);opacity:.9}
+.mode .ic{
+  width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.18);margin-bottom:0;
+}
+.mode .ic svg{width:22px;height:22px}
+.mode h3{font-size:16.5px;font-weight:750;letter-spacing:-.01em;color:var(--txt)}
+.mode p{font-size:12.5px;color:var(--txt-2);margin-top:6px;line-height:1.55;flex:1}
+.mode-foot{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:16px;padding-top:12px;border-top:1px solid var(--line);
+}
+.mode-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;
+  background:var(--surface-2);color:var(--txt-2);border:1px solid var(--line);
+}
+.mode.active .mode-badge{
+  background:var(--brand);color:#fff;border-color:transparent;
+  box-shadow:0 2px 8px var(--brand-line);
+}
 .mode-go{
-  display:flex;align-items:center;gap:6px;margin-top:14px;
+  display:inline-flex;align-items:center;gap:5px;
   font-size:12px;font-weight:700;color:var(--brand);
-  transition:gap .25s var(--ease);
+  transition:gap .2s var(--ease);
 }
-.mode:hover .mode-go{gap:11px}
+.mode:hover .mode-go{gap:9px}
+
+.dash-active-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:10px 16px;margin-bottom:18px;
+}
+.dash-active-left{display:flex;align-items:center;gap:10px}
+.dash-active-tag{
+  font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;
+  background:var(--brand-soft);color:var(--brand);
+}
+
+/* ============================================================
+   ACCOUNT & PROFILE SETTINGS (PFP UPLOAD)
+   ============================================================ */
+.pfp-wrap{
+  display:flex;align-items:center;gap:22px;padding:6px 0;
+}
+.pfp-avatar-wrap{position:relative;flex-shrink:0}
+.pfp-avatar{
+  width:76px;height:76px;border-radius:50%;
+  background:linear-gradient(140deg, var(--brand), var(--violet));
+  color:#fff;font-size:26px;font-weight:800;
+  display:grid;place-items:center;
+  box-shadow:0 6px 20px rgba(0,0,0,.28);
+  border:3px solid var(--surface-3);
+  background-size:cover;background-position:center;
+  overflow:hidden;transition:all .25s var(--ease);
+}
+.pfp-avatar.has-pfp{border-color:var(--brand)}
+.pfp-upload-badge{
+  position:absolute;bottom:0;right:0;
+  width:28px;height:28px;border-radius:50%;
+  background:var(--brand);color:#fff;
+  display:grid;place-items:center;cursor:pointer;
+  border:2.5px solid var(--surface);box-shadow:0 3px 10px rgba(0,0,0,.35);
+  transition:transform .2s var(--ease), background .2s var(--ease);
+}
+.pfp-upload-badge:hover{transform:scale(1.12);background:var(--brand-600)}
+.pfp-meta{flex:1;min-width:0}
+.pfp-meta h4{font-size:16px;font-weight:750;color:var(--txt)}
+.pfp-meta p{font-size:12.5px;color:var(--txt-3);margin-top:2px}
+.pfp-actions{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.btn-danger-soft{color:var(--err);border-color:rgba(240,67,60,.25)}
+.btn-danger-soft:hover{background:var(--err-soft);border-color:rgba(240,67,60,.4)}
+.pfp-hint{display:block;font-size:11px;color:var(--txt-3);margin-top:8px}
+.prof-input{
+  width:100%;height:36px;padding:0 12px;border-radius:10px;
+  background:var(--surface-2);border:1px solid var(--line);
+  font-size:13px;font-weight:600;color:var(--txt);
+  transition:border-color .2s var(--ease);
+}
+.prof-input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.avatar.has-pfp{background-size:cover;background-position:center;color:transparent}
 
 /* ============================================================
    micro:bit BOARD
@@ -932,8 +1198,8 @@ html[data-theme="dark"] .sw::after{background:var(--txt-2)}
 .blk-wrap{display:grid;grid-template-columns:270px 1fr;gap:14px;align-items:start}
 .blk-side{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  padding:12px;box-shadow:var(--shadow);position:sticky;top:calc(var(--header-h) + 60px);
-  max-height:calc(100vh - var(--header-h) - 96px);overflow:auto;
+  padding:12px;box-shadow:var(--shadow);position:sticky;top:calc(var(--header-h) + 16px);
+  max-height:calc(100vh - var(--header-h) - 40px);overflow:auto;
 }
 .blk-side h4,.blk-main h4{
   font-size:10.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;
@@ -1249,6 +1515,8 @@ html[data-skin="glass"][data-theme="light"]{
   --glass:rgba(255,255,255,.55);
   --shadow:0 8px 30px rgba(16,24,40,.1);
 }
+html[data-skin="glass"] .sidebar,
+html[data-skin="glass"] .sidebar-card,
 html[data-skin="glass"] .card,
 html[data-skin="glass"] .dev,
 html[data-skin="glass"] .auth-card,
@@ -1501,24 +1769,34 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
    RESPONSIVE
    ============================================================ */
 @media (max-width:980px){
+  .sidebar{width:210px;padding:16px 10px}
+  .tab{padding:0 10px;gap:8px;font-size:13px;height:38px}
   .hero{grid-template-columns:1fr;gap:26px}
   .hero-copy h1{font-size:30px}
   .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pad-layout{grid-template-columns:1fr;justify-items:center;gap:22px}
   .pad-layout>div:last-child{width:100%}
   .out-grid{grid-template-columns:1fr}
+  main{padding:24px 22px 80px}
 }
-@media (max-width:720px){
+@media (max-width:768px){
   :root{--header-h:60px}
   header{padding:0 14px;gap:10px}
   .brand-sub{display:none}
   .chip.clock{display:none}
-  .tabbar{
-    padding:8px 14px;
-    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%);
-    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%);
+  .app-layout{flex-direction:column}
+  .sidebar{
+    width:100%;height:auto;position:sticky;top:var(--header-h);z-index:55;
+    padding:8px 12px;border-right:none;border-bottom:1px solid var(--line);
+    flex-direction:row;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 24px),transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 24px),transparent 100%);
   }
-  .tab{height:32px;padding:0 11px;font-size:13px;gap:6px}
+  .sidebar::-webkit-scrollbar{display:none}
+  .nav-section-title, .sidebar-footer{display:none}
+  .tabbar{flex-direction:row;gap:4px;width:max-content}
+  .tab{width:auto;height:34px;padding:0 12px;font-size:13px;gap:7px}
+  .tab.active::before{display:none}
   main{padding:20px 14px 80px}
   .modes{grid-template-columns:1fr}
   .mode .ic{margin-bottom:14px}
@@ -1671,133 +1949,190 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
   </div>
 </header>
 
-<!-- ==================== TABS ==================== -->
-<nav class="tabbar" id="tabbar">
-  <button class="tab active" data-tab="dash">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-    <span data-i18n="t_dash">Dashboard</span>
-  </button>
-  <button class="tab" data-tab="log">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 8-4 4 4 4"/><path d="m17 8 4 4-4 4"/><path d="M14 4 10 20"/></svg>
-    <span data-i18n="t_log">Log</span><span class="badge hide" id="logBadge">0</span>
-  </button>
-  <button class="tab" data-tab="code">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 3 12l5 6"/><path d="m16 6 5 6-5 6"/><path d="M13.5 4 10.5 20"/></svg>
-    <span data-i18n="t_code">Kode</span>
-  </button>
-  <button class="tab" data-tab="set">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v0c.14.35.4.64.73.83.32.19.69.28 1.06.27H21a2 2 0 1 1 0 4h-.09c-.37 0-.73.1-1.05.29"/></svg>
-    <span data-i18n="t_set">Pengaturan</span>
-  </button>
-  <button class="tab" data-tab="help">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-    <span data-i18n="t_help">Bantuan</span>
-  </button>
-  <button class="tab" data-tab="dev">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
-    <span data-i18n="t_dev">Developer</span>
-  </button>
-</nav>
+<!-- ==================== APP LAYOUT (SIDEBAR ON LEFT + MAIN CONTENT) ==================== -->
+<div class="app-layout">
+  <!-- Left Navigation Sidebar -->
+  <aside class="sidebar">
+    <div class="nav-section-title" data-i18n="nav_menu">Menu Navigasi</div>
+    <nav class="tabbar" id="tabbar">
+      <button class="tab active" data-tab="dash">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span data-i18n="t_dash">Dashboard</span>
+      </button>
+      <button class="tab" data-tab="log">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 8-4 4 4 4"/><path d="m17 8 4 4-4 4"/><path d="M14 4 10 20"/></svg>
+        <span data-i18n="t_log">Log</span><span class="badge hide" id="logBadge">0</span>
+      </button>
+      <button class="tab" data-tab="code">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 3 12l5 6"/><path d="m16 6 5 6-5 6"/><path d="M13.5 4 10.5 20"/></svg>
+        <span data-i18n="t_code">Kode</span>
+      </button>
+      <button class="tab" data-tab="set">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v0c.14.35.4.64.73.83.32.19.69.28 1.06.27H21a2 2 0 1 1 0 4h-.09c-.37 0-.73.1-1.05.29"/></svg>
+        <span data-i18n="t_set">Pengaturan</span>
+      </button>
+      <button class="tab" data-tab="help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        <span data-i18n="t_help">Bantuan</span>
+      </button>
+      <button class="tab" data-tab="dev">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span data-i18n="t_dev">Developer</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-card">
+        <div class="sc-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.7 2.3a1 1 0 0 0-1.7.7v6.2L7.5 5.7a1 1 0 1 0-1.4 1.4L10.6 11.6 6.1 16a1 1 0 1 0 1.4 1.4L11 13.9V20a1 1 0 0 0 1.7.7l4.6-4.6a1 1 0 0 0 0-1.4L13.4 12l3.9-3.9a1 1 0 0 0 0-1.4l-4.6-4.4ZM13 5.4l2.2 2.2L13 9.8V5.4Zm0 8.8 2.2 2.2L13 18.6v-4.4Z"/></svg>
+        </div>
+        <div class="sc-info">
+          <span class="sc-title">Web Bluetooth</span>
+          <span class="sc-sub" id="sbStatusTxt" data-i18n="disconnected">Terputus</span>
+        </div>
+      </div>
+    </div>
+  </aside>
 
-<main>
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main>
 <!-- ==================== DASHBOARD ==================== -->
 <section class="panel active" id="p-dash">
 
-  <!-- ---- Mode picker ---- -->
-  <div id="picker">
-    <div class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow" data-i18n="hero_eyebrow">Bluetooth Low Energy · UART</div>
-        <h1><span data-i18n="hero_h1a">Kendalikan</span> micro:bit<br><span data-i18n="hero_h1b">langsung dari browser.</span></h1>
-        <p data-i18n="hero_p">ICONNECT menghubungkan papan BBC micro:bit Anda lewat Web Bluetooth — memantau sensor secara real-time, menggerakkan robot, dan menggambar pada matriks LED 5×5 tanpa perlu instalasi apa pun.</p>
-        <div class="hero-stats">
-          <div class="stat"><b id="stTx">0</b><span data-i18n="s_sent">Terkirim</span></div>
-          <div class="stat"><b id="stRx">0</b><span data-i18n="s_recv">Diterima</span></div>
-          <div class="stat"><b id="stUp">00:00</b><span data-i18n="s_uptime">Durasi</span></div>
-        </div>
-      </div>
-      <div class="board-wrap">
-        <svg class="mb-board" id="mbBoard" viewBox="0 0 340 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="micro:bit">
-          <!-- body -->
-          <path d="M22 8h296a14 14 0 0 1 14 14v150a14 14 0 0 1-14 14H22A14 14 0 0 1 8 172V22A14 14 0 0 1 22 8Z" fill="var(--board)" stroke="var(--line-strong)" stroke-width="1.5"/>
-          <!-- corner screw holes -->
-          <circle cx="30" cy="30" r="6" fill="none" stroke="var(--line-strong)" stroke-width="1.2"/>
-          <circle cx="310" cy="30" r="6" fill="none" stroke="var(--line-strong)" stroke-width="1.2"/>
-          <!-- buttons A / B -->
-          <g id="btnAgrp"><circle cx="44" cy="106" r="19" fill="var(--surface-3)" stroke="var(--line-strong)" stroke-width="1.5"/><circle cx="44" cy="106" r="9" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1"/><text x="44" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="var(--txt-3)" font-family="var(--ff)">A</text></g>
-          <g id="btnBgrp"><circle cx="296" cy="106" r="19" fill="var(--surface-3)" stroke="var(--line-strong)" stroke-width="1.5"/><circle cx="296" cy="106" r="9" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1"/><text x="296" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="var(--txt-3)" font-family="var(--ff)">B</text></g>
-          <!-- 5x5 LED grid -->
-          <g id="boardLeds"></g>
-          <!-- edge connector -->
-          <g>
-            <rect x="8" y="186" width="324" height="8" fill="var(--surface-3)"/>
-            <g fill="#D4A72C">
-              <path d="M28 194h30v34a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6v-34Z"/>
-              <path d="M104 194h30v34a6 6 0 0 1-6 6h-18a6 6 0 0 1-6-6v-34Z"/>
-              <path d="M180 194h30v34a6 6 0 0 1-6 6h-18a6 6 0 0 1-6-6v-34Z"/>
-              <path d="M240 194h22v28a6 6 0 0 1-6 6h-10a6 6 0 0 1-6-6v-28Z"/>
-              <path d="M290 194h22v28a6 6 0 0 1-6 6h-10a6 6 0 0 1-6-6v-28Z"/>
-            </g>
-            <g fill="#7A5B12" font-size="11" font-weight="800" text-anchor="middle" font-family="var(--ff)">
-              <text x="43" y="219">0</text><text x="119" y="219">1</text><text x="195" y="219">2</text>
-              <text x="251" y="215" font-size="10">3V</text><text x="301" y="215" font-size="8.5">GND</text>
-            </g>
-          </g>
-          <!-- BLE antenna hint -->
-          <g id="antenna" opacity=".55">
-            <path d="M164 22a12 12 0 0 1 12 12M158 16a18 18 0 0 1 18 18" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" fill="none"/>
-          </g>
-        </svg>
-        <div class="tagline" data-i18n="board_tag">BBC micro:bit · Live Preview</div>
+  <!-- ---- Hero section with stats & micro:bit board ---- -->
+  <div class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow" data-i18n="hero_eyebrow">Bluetooth Low Energy · UART</div>
+      <h1><span data-i18n="hero_h1a">Kendalikan</span> micro:bit<br><span data-i18n="hero_h1b">langsung dari browser.</span></h1>
+      <p data-i18n="hero_p">ICONNECT menghubungkan papan BBC micro:bit Anda lewat Web Bluetooth — memantau sensor secara real-time, menggerakkan robot, dan menggambar pada matriks LED 5×5 tanpa perlu instalasi apa pun.</p>
+      <div class="hero-stats">
+        <div class="stat"><b id="stTx">0</b><span data-i18n="s_sent">Terkirim</span></div>
+        <div class="stat"><b id="stRx">0</b><span data-i18n="s_recv">Diterima</span></div>
+        <div class="stat"><b id="stUp">00:00</b><span data-i18n="s_uptime">Durasi</span></div>
       </div>
     </div>
-
-    <div class="eyebrow" data-i18n="pick_eyebrow">Pilih mode</div>
-    <div class="modes">
-      <button class="mode" data-mode="sensor">
-        <div class="mode-n">01</div>
-        <div class="ic g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 5-8 4 5"/></svg></div>
-        <h3 data-i18n="m1_t">Sensor Preview</h3>
-        <p data-i18n="m1_p">Pantau suhu, kelembaban, cahaya, dan data sensor lain lewat grafik real-time.</p>
-        <div class="mode-go"><span data-i18n="open">Buka</span> <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg></div>
-      </button>
-      <button class="mode" data-mode="robot">
-        <div class="mode-n">02</div>
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 14h.01M15 14h.01M9 17.5h6"/></svg></div>
-        <h3 data-i18n="m2_t">Robot Controller</h3>
-        <p data-i18n="m2_p">D-pad presisi, dua slider servo, dan tombol A/B untuk mengemudikan robot.</p>
-        <div class="mode-go"><span data-i18n="open">Buka</span> <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg></div>
-      </button>
-      <button class="mode" data-mode="all">
-        <div class="mode-n">03</div>
-        <div class="ic v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></div>
-        <h3 data-i18n="m3_t">All Preview</h3>
-        <p data-i18n="m3_p">Semua panel sekaligus: sensor, kontrol robot, dan matriks LED dalam satu layar.</p>
-        <div class="mode-go"><span data-i18n="open">Buka</span> <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg></div>
-      </button>
+    <div class="board-wrap">
+      <svg class="mb-board" id="mbBoard" viewBox="0 0 340 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="micro:bit">
+        <!-- body -->
+        <path d="M22 8h296a14 14 0 0 1 14 14v150a14 14 0 0 1-14 14H22A14 14 0 0 1 8 172V22A14 14 0 0 1 22 8Z" fill="var(--board)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <!-- corner screw holes -->
+        <circle cx="30" cy="30" r="6" fill="none" stroke="var(--line-strong)" stroke-width="1.2"/>
+        <circle cx="310" cy="30" r="6" fill="none" stroke="var(--line-strong)" stroke-width="1.2"/>
+        <!-- buttons A / B -->
+        <g id="btnAgrp">
+          <circle cx="44" cy="106" r="19" fill="var(--surface-3)" stroke="var(--line-strong)" stroke-width="1.5"/>
+          <circle cx="44" cy="106" r="9"  fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1"/>
+          <text x="44" y="140" font-family="var(--ff)" font-size="12" font-weight="700" fill="var(--txt-3)" text-anchor="middle">A</text>
+        </g>
+        <g id="btnBgrp">
+          <circle cx="296" cy="106" r="19" fill="var(--surface-3)" stroke="var(--line-strong)" stroke-width="1.5"/>
+          <circle cx="296" cy="106" r="9"  fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1"/>
+          <text x="296" y="140" font-family="var(--ff)" font-size="12" font-weight="700" fill="var(--txt-3)" text-anchor="middle">B</text>
+        </g>
+        <!-- 5x5 LED grid -->
+        <g id="boardLeds"></g>
+        <!-- edge connector -->
+        <g>
+          <rect x="8" y="186" width="324" height="8" fill="var(--surface-3)"/>
+          <g fill="#D4A72C">
+            <path d="M28 194h30v34a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6v-34Z"/>
+            <path d="M104 194h30v34a6 6 0 0 1-6 6h-18a6 6 0 0 1-6-6v-34Z"/>
+            <path d="M180 194h30v34a6 6 0 0 1-6 6h-18a6 6 0 0 1-6-6v-34Z"/>
+            <path d="M240 194h22v28a6 6 0 0 1-6 6h-10a6 6 0 0 1-6-6v-28Z"/>
+            <path d="M290 194h22v28a6 6 0 0 1-6 6h-10a6 6 0 0 1-6-6v-28Z"/>
+          </g>
+          <g font-family="var(--ff)" font-size="11" font-weight="800" fill="#7A5B12" text-anchor="middle">
+            <text x="43" y="219">0</text><text x="119" y="219">1</text><text x="195" y="219">2</text>
+            <text x="251" y="215" font-size="10">3V</text><text x="301" y="215" font-size="8.5">GND</text>
+          </g>
+        </g>
+        <!-- BLE antenna hint -->
+        <g id="antenna" opacity=".55">
+          <path d="M164 22a12 12 0 0 1 12 12M158 16a18 18 0 0 1 18 18" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <div class="tagline" data-i18n="board_tag">BBC micro:bit · Live Preview</div>
     </div>
   </div>
 
-  <!-- ---- Work area ---- -->
-  <div id="work" class="hide">
-    <div class="page-head" style="display:flex;align-items:flex-end;gap:14px">
-      <div>
-        <div class="eyebrow" data-i18n="mode_active">Mode aktif</div>
-        <h1 id="workTitle">Mode</h1>
+  <!-- ---- 3 Large Interactive Mode Cards ---- -->
+  <div class="modes-head">
+    <div class="eyebrow" data-i18n="pick_eyebrow">Pilih Mode Interaktif</div>
+    <span class="modes-sub-hint" data-i18n="modes_hint">Klik salah satu mode di bawah untuk langsung mengaktifkan instrumen kendali</span>
+  </div>
+
+  <div class="modes">
+    <button class="mode" data-mode="sensor">
+      <div class="mode-top">
+        <div class="ic g">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 5-8 4 5"/></svg>
+        </div>
+        <div class="mode-n">01</div>
       </div>
-      <button class="btn btn-ghost btn-sm" id="backBtn" style="margin-left:auto">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H6m5 6-6-6 6-6"/></svg>
-        <span data-i18n="back">Kembali</span>
-      </button>
+      <h3 data-i18n="m1_t">Sensor Preview</h3>
+      <p data-i18n="m1_p">Pantau suhu, kelembaban, cahaya, dan data sensor lain lewat grafik real-time.</p>
+      <div class="mode-foot">
+        <span class="mode-badge" data-i18n="m1_tag">● Grafik Real-time</span>
+        <div class="mode-go">
+          <span class="mode-go-txt" data-i18n="open">Buka Mode</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+        </div>
+      </div>
+    </button>
+
+    <button class="mode" data-mode="robot">
+      <div class="mode-top">
+        <div class="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 14h.01M15 14h.01M9 17.5h6"/></svg>
+        </div>
+        <div class="mode-n">02</div>
+      </div>
+      <h3 data-i18n="m2_t">Robot Controller</h3>
+      <p data-i18n="m2_p">D-pad presisi, dua slider servo, dan tombol A/B untuk mengemudikan robot.</p>
+      <div class="mode-foot">
+        <span class="mode-badge" data-i18n="m2_tag">● D-Pad & Servo</span>
+        <div class="mode-go">
+          <span class="mode-go-txt" data-i18n="open">Buka Mode</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+        </div>
+      </div>
+    </button>
+
+    <button class="mode" data-mode="all">
+      <div class="mode-top">
+        <div class="ic v">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        </div>
+        <div class="mode-n">03</div>
+      </div>
+      <h3 data-i18n="m3_t">All Preview</h3>
+      <p data-i18n="m3_p">Semua panel sekaligus: sensor, kontrol robot, dan matriks LED dalam satu layar.</p>
+      <div class="mode-foot">
+        <span class="mode-badge" data-i18n="m3_tag">● 25 LED Matriks</span>
+        <div class="mode-go">
+          <span class="mode-go-txt" data-i18n="open">Buka Mode</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+        </div>
+      </div>
+    </button>
+  </div>
+
+  <!-- ---- Direct Interactive Mode Work Area ---- -->
+  <div id="work">
+    <div class="dash-active-bar">
+      <div class="dash-active-left">
+        <div class="eyebrow" style="margin-bottom:0" data-i18n="mode_active">Mode aktif</div>
+        <h2 id="workTitle" style="font-size:16px;font-weight:750;margin:0">Mode</h2>
+      </div>
+      <span class="dash-active-tag" id="workStatusTag" data-i18n="mode_live">● Interaktif & Siap Pakai</span>
     </div>
 
     <!-- Sensors -->
-    <div id="secSensor" class="hide" style="margin-bottom:14px">
+    <div id="secSensor" class="hide" style="margin-bottom:18px">
       <div class="grid g3" id="sensorGrid"></div>
     </div>
 
     <!-- Robot -->
-    <div id="secRobot" class="hide" style="margin-bottom:14px">
+    <div id="secRobot" class="hide" style="margin-bottom:18px">
       <div class="card">
         <div class="card-h">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z"/></svg></div>
@@ -1809,14 +2144,11 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
             <div class="dpad" id="dpad">
               <span class="corner"></span><span class="corner"></span>
               <span class="corner"></span><span class="corner"></span>
-              <button class="pad up" data-act="up" aria-label="Up"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
-              <button class="pad left" data-act="left" aria-label="Left"><svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(-90deg)"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
-              <button class="pad-core" id="padCore" data-act="stop">
-                <span id="padCoreTxt">STOP</span>
-                <small id="padCoreSub" data-i18n="pad_idle">idle</small>
-              </button>
+              <button class="pad up"    data-act="up"    aria-label="Up"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
+              <button class="pad left"  data-act="left"  aria-label="Left"><svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(-90deg)"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
+              <button class="pad-core"  data-act="stop"  id="padCore"><span id="padCoreTxt">STOP</span><small id="padCoreSub" data-i18n="pad_idle">idle</small></button>
               <button class="pad right" data-act="right" aria-label="Right"><svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(90deg)"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
-              <button class="pad down" data-act="down" aria-label="Down"><svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(180deg)"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
+              <button class="pad down"  data-act="down"  aria-label="Down"><svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(180deg)"><path d="M12 4.6 4.9 11.7a1.4 1.4 0 0 0 2 2l3.7-3.7v8.7a1.4 1.4 0 1 0 2.8 0V10l3.7 3.7a1.4 1.4 0 0 0 2-2L12 4.6Z"/></svg></button>
             </div>
             <div class="pad-legend">
               <span class="pad-badge stop" id="padBadge"><i></i><span id="padBadgeTxt">STOP</span></span>
@@ -1830,13 +2162,15 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
             </div>
             <div class="sld">
               <label><span data-i18n="slider2">Slider 2 — Servo X</span><b id="v2">0</b></label>
-              <input type="range" id="s2" min="0" max="180" value="0" step="5">
+              <input type="range" id="s2" min="0" max="180" step="5" value="0">
             </div>
             <div class="ab-row">
               <button class="ab" data-act="a">A</button>
               <button class="ab" data-act="b">B</button>
-              <button class="ab" data-act="horn" title="Horn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
-              <button class="ab" data-act="stop" style="flex:1.4;font-size:12.5px;letter-spacing:.08em" data-i18n="stop">STOP</button>
+              <button class="ab" data-act="horn" title="Horn">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+              </button>
+              <button class="ab" data-act="stop" data-i18n="stop" style="flex:1.4;font-size:12.5px;letter-spacing:.08em">STOP</button>
             </div>
             <p class="out-note" data-i18n="pad_note">Saat tidak ada tombol arah yang ditekan, ICONNECT otomatis mengirim <code>stop</code> ke papan.</p>
           </div>
@@ -1851,7 +2185,6 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
           <span class="sub" id="outState">—</span>
         </div>
         <div class="out-grid">
-
           <!-- LAMP -->
           <div class="out-item" id="outLamp" style="--out-color:var(--warn);--out-soft:rgba(240,165,0,.14);--out-line:rgba(240,165,0,.34);--out-glow:rgba(240,165,0,.13)">
             <div class="out-top">
@@ -1865,11 +2198,10 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
             <div class="out-body">
               <div class="sld">
                 <label><span data-i18n="o_bright">Kecerahan</span><b id="lampVal">0%</b></label>
-                <input type="range" id="lampLevel" min="0" max="100" value="0" step="5">
+                <input type="range" id="lampLevel" min="0" max="100" step="5" value="0">
               </div>
             </div>
           </div>
-
           <!-- FAN -->
           <div class="out-item" id="outFan" style="--out-color:var(--brand);--out-soft:var(--brand-soft);--out-line:var(--brand-line);--out-glow:rgba(13,128,242,.13)">
             <div class="out-top">
@@ -1883,11 +2215,10 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
             <div class="out-body">
               <div class="sld">
                 <label><span data-i18n="o_speed">Kecepatan</span><b id="fanVal">0</b></label>
-                <input type="range" id="fanLevel" min="0" max="3" value="0" step="1">
+                <input type="range" id="fanLevel" min="0" max="3" step="1" value="0">
               </div>
             </div>
           </div>
-
           <!-- MODE -->
           <div class="out-item on" id="outMode" style="--out-color:var(--violet);--out-soft:rgba(124,92,255,.14);--out-line:rgba(124,92,255,.34);--out-glow:rgba(124,92,255,.13)">
             <div class="out-top">
@@ -1911,7 +2242,6 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
               <p class="out-note" data-i18n="o_mode_p">Otomatis membiarkan papan mengatur lampu &amp; kipas dari sensornya sendiri.</p>
             </div>
           </div>
-
         </div>
       </div>
     </div>
@@ -2082,54 +2412,150 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
   <div class="page-head">
     <div class="eyebrow" data-i18n="st_eyebrow">Preferensi</div>
     <h1 data-i18n="t_set">Pengaturan</h1>
-    <p data-i18n="st_desc">Sesuaikan tampilan dan perilaku ICONNECT. Pilihan tersimpan otomatis di perangkat ini.</p>
+    <p data-i18n="st_desc">Sesuaikan tampilan, foto profil akun, dan perilaku ICONNECT. Pilihan tersimpan otomatis di perangkat ini.</p>
   </div>
-  <div class="card" style="max-width:620px">
-    <div class="row">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" stroke-linecap="round"/></svg></div>
-      <div class="row-txt"><h4 data-i18n="st_theme">Tema tampilan</h4><p data-i18n="st_theme_p">Dark untuk ruangan gelap, White untuk layar terang.</p></div>
-      <div class="row-ctl">
-        <select id="selTheme"><option value="dark">Dark</option><option value="light">White</option></select>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:18px;max-width:1050px">
+    <!-- Profile & Avatar Settings -->
+    <div class="card">
+      <div class="card-h">
+        <div class="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <h3 data-i18n="st_profile_title">Akun & Foto Profil (PFP)</h3>
+        <span class="sub" id="pfpStatusBadge" data-i18n="pfp_saved">Tersimpan</span>
+      </div>
+
+      <div class="pfp-wrap">
+        <div class="pfp-avatar-wrap">
+          <div class="pfp-avatar" id="pfpPreview">?</div>
+          <label for="pfpFileInput" class="pfp-upload-badge" title="Unggah Foto Profil">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </label>
+          <input type="file" id="pfpFileInput" accept="image/*" style="display:none">
+        </div>
+
+        <div class="pfp-meta">
+          <h4 id="pfpDisplayName">Pengguna ICONNECT</h4>
+          <p id="pfpDisplayEmail"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="5938322c3719303a3637373c3a2d7735363a3835">[email&#160;protected]</a></p>
+          <div class="pfp-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="pfpTriggerBtn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span data-i18n="pfp_upload">Unggah Foto</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm btn-danger-soft" id="pfpRemoveBtn" style="display:none">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span data-i18n="pfp_remove">Hapus Foto</span>
+            </button>
+          </div>
+          <span class="pfp-hint" data-i18n="pfp_hint">Mendukung JPG, PNG, GIF, WebP. Gambar dikompresi otomatis.</span>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+        <div class="row">
+          <div class="row-txt">
+            <h4 data-i18n="pfp_name_lbl">Nama Lengkap</h4>
+            <p data-i18n="pfp_name_sub">Nama tampilan pada header dan profil.</p>
+          </div>
+          <div class="row-ctl" style="width:180px">
+            <input type="text" id="profNameInp" class="prof-input" placeholder="Nama Anda">
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-txt">
+            <h4 data-i18n="pfp_mail_lbl">Alamat Email</h4>
+            <p data-i18n="pfp_mail_sub">Email yang terhubung ke akun ICONNECT.</p>
+          </div>
+          <div class="row-ctl" style="width:180px">
+            <input type="email" id="profEmailInp" class="prof-input" placeholder="email@domain.com" readonly style="opacity:.75;cursor:not-allowed">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+          <button type="button" class="btn btn-primary btn-sm" id="saveProfileBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-i18n="pfp_save_btn">Simpan Profil</span>
+          </button>
+        </div>
       </div>
     </div>
-    <div class="row">
-      <div class="ic r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 2-4 2.5 2.5 0 0 1 2-4H19a3 3 0 0 0 3-3 9 9 0 0 0-10-8Z"/><circle cx="7.5" cy="11.5" r="1.2" fill="currentColor"/><circle cx="11" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="9" r="1.2" fill="currentColor"/></svg></div>
-      <div class="row-txt"><h4 data-i18n="st_skin">Gaya tema</h4><p data-i18n="st_skin_p" id="skinDesc">Ganti keseluruhan gaya antarmuka.</p></div>
-      <div class="row-ctl">
-        <select id="selSkin">
-          <option value="default"    data-i18n="sk_default">Default</option>
-          <option value="glass"      data-i18n="sk_glass">Glass</option>
-          <option value="hacker"     data-i18n="sk_hacker">Hacker</option>
-          <option value="overcomplex" data-i18n="sk_overcomplex">Overcomplex</option>
-          <option value="ethereal"   data-i18n="sk_ethereal">Ethereal</option>
-          <option value="oversimple" data-i18n="sk_oversimple">Oversimple</option>
-          <option value="meme"       data-i18n="sk_meme">Meme</option>
-        </select>
+
+    <!-- App Preferences -->
+    <div class="card">
+      <div class="row">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" stroke-linecap="round"/></svg></div>
+        <div class="row-txt">
+          <h4 data-i18n="st_theme">Tema tampilan</h4>
+          <p data-i18n="st_theme_p">Dark untuk ruangan gelap, White untuk layar terang.</p>
+        </div>
+        <div class="row-ctl">
+          <select id="selTheme"><option value="dark">Dark</option><option value="light">White</option></select>
+        </div>
       </div>
-    </div>
-    <div class="row">
-      <div class="ic v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg></div>
-      <div class="row-txt"><h4 data-i18n="st_lang">Bahasa</h4><p data-i18n="st_lang_p">Bahasa antarmuka aplikasi.</p></div>
-      <div class="row-ctl">
-        <select id="selLang"><option value="id">Indonesia</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option><option value="es">Español</option></select>
+      <div class="row">
+        <div class="ic r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 2-4 2.5 2.5 0 0 1 2-4H19a3 3 0 0 0 3-3 9 9 0 0 0-10-8Z"/><circle cx="7.5" cy="11.5" r="1.2" fill="currentColor"/><circle cx="11" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="9" r="1.2" fill="currentColor"/></svg></div>
+        <div class="row-txt">
+          <h4 data-i18n="st_skin">Gaya tema</h4>
+          <p id="skinDesc" data-i18n="st_skin_p">Ganti keseluruhan gaya antarmuka.</p>
+        </div>
+        <div class="row-ctl">
+          <select id="selSkin">
+            <option value="default" data-i18n="sk_default">Default</option>
+            <option value="glass" data-i18n="sk_glass">Glass</option>
+            <option value="hacker" data-i18n="sk_hacker">Hacker</option>
+            <option value="overcomplex" data-i18n="sk_overcomplex">Overcomplex</option>
+            <option value="ethereal" data-i18n="sk_ethereal">Ethereal</option>
+            <option value="oversimple" data-i18n="sk_oversimple">Oversimple</option>
+            <option value="meme" data-i18n="sk_meme">Meme</option>
+          </select>
+        </div>
       </div>
-    </div>
-    <div class="row">
-      <div class="ic a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.8a4.5 4.5 0 0 1 0 6.4M18.4 6a8.5 8.5 0 0 1 0 12"/></svg></div>
-      <div class="row-txt"><h4 data-i18n="st_sound">Efek suara</h4><p data-i18n="st_sound_p">Bunyi halus atau retro 8-bit untuk setiap interaksi.</p></div>
-      <div class="row-ctl">
-        <select id="selSfx"><option value="soft" data-i18n="snd_soft">Halus</option><option value="retro" data-i18n="snd_retro">Retro 8-bit</option><option value="off" data-i18n="snd_off">Mati</option></select>
+      <div class="row">
+        <div class="ic v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg></div>
+        <div class="row-txt">
+          <h4 data-i18n="st_lang">Bahasa</h4>
+          <p data-i18n="st_lang_p">Bahasa antarmuka aplikasi.</p>
+        </div>
+        <div class="row-ctl">
+          <select id="selLang">
+            <option value="id">Indonesia</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="zh">中文</option>
+            <option value="es">Español</option>
+          </select>
+        </div>
       </div>
-    </div>
-    <div class="row">
-      <div class="ic g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3m0 12v3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M3 12h3m12 0h3M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/></svg></div>
-      <div class="row-txt"><h4 data-i18n="st_demo">Mode demo</h4><p data-i18n="st_demo_p">Simulasikan data sensor tanpa papan fisik — berguna untuk mencoba tampilan.</p></div>
-      <div class="row-ctl"><div class="sw" id="swDemo"></div></div>
-    </div>
-    <div class="row">
-      <div class="ic a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v12H5.5L4 18V4Z"/><path d="M8 9h8M8 12h5"/></svg></div>
-      <div class="row-txt"><h4 data-i18n="st_auto">Gulir log otomatis</h4><p data-i18n="st_auto_p">Selalu tampilkan baris log terbaru.</p></div>
-      <div class="row-ctl"><div class="sw on" id="swAuto"></div></div>
+      <div class="row">
+        <div class="ic a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.8a4.5 4.5 0 0 1 0 6.4M18.4 6a8.5 8.5 0 0 1 0 12"/></svg></div>
+        <div class="row-txt">
+          <h4 data-i18n="st_sound">Efek suara</h4>
+          <p data-i18n="st_sound_p">Bunyi halus atau retro 8-bit untuk setiap interaksi.</p>
+        </div>
+        <div class="row-ctl">
+          <select id="selSfx">
+            <option value="soft" data-i18n="snd_soft">Halus</option>
+            <option value="retro" data-i18n="snd_retro">Retro 8-bit</option>
+            <option value="off" data-i18n="snd_off">Mati</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="ic g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3m0 12v3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M3 12h3m12 0h3M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/></svg></div>
+        <div class="row-txt">
+          <h4 data-i18n="st_demo">Mode demo</h4>
+          <p data-i18n="st_demo_p">Simulasikan data sensor tanpa papan fisik — berguna untuk mencoba tampilan.</p>
+        </div>
+        <div class="row-ctl"><div class="sw" id="swDemo"></div></div>
+      </div>
+      <div class="row">
+        <div class="ic a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H5.5L4 18V4Z"/><path d="M8 9h8M8 12h5"/></svg></div>
+        <div class="row-txt">
+          <h4 data-i18n="st_auto">Gulir log otomatis</h4>
+          <p data-i18n="st_auto_p">Selalu tampilkan baris log terbaru.</p>
+        </div>
+        <div class="row-ctl"><div class="sw on" id="swAuto"></div></div>
+      </div>
     </div>
   </div>
 </section>
@@ -2187,10 +2613,11 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
 </section>
 </main>
 </div>
+</div>
 
 <div class="toasts" id="toasts"></div>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 /* ============================================================
    ICONNECT — app logic
    ============================================================ */
@@ -2202,10 +2629,19 @@ const LS = "iconnect.prefs";
 /* ---------- i18n ---------- */
 const I18N = {
   id:{
-    disconnected:"Terputus", connected:"Terhubung", connecting:"Menghubungkan…",
+    nav_menu:"Menu Navigasi", disconnected:"Terputus", connected:"Terhubung", connecting:"Menghubungkan…",
     btn_connect:"Hubungkan", btn_disconnect:"Putuskan", cancel:"Batalkan",
     t_dash:"Dashboard", t_log:"Log", t_set:"Pengaturan", t_help:"Bantuan", t_dev:"Developer",
-    hero_eyebrow:"Bluetooth Low Energy · UART",
+        st_profile_title:"Akun & Foto Profil (PFP)", pfp_saved:"Tersimpan", pfp_upload:"Unggah Foto",
+    pfp_remove:"Hapus Foto", pfp_hint:"Mendukung JPG, PNG, GIF, WebP. Gambar dikompresi otomatis.",
+    pfp_name_lbl:"Nama Lengkap", pfp_name_sub:"Nama tampilan pada header dan profil.",
+    pfp_mail_lbl:"Alamat Email", pfp_mail_sub:"Email yang terhubung ke akun ICONNECT.",
+    pfp_save_btn:"Simpan Profil", pfp_ok:"Foto profil berhasil diperbarui!",
+    pfp_removed:"Foto profil dihapus", pfp_save_ok:"Profil berhasil disimpan!",
+    pfp_err_type:"Format berkas harus berupa gambar", pfp_err_size:"Ukuran berkas maksimal 5 MB",
+    modes_hint:"Klik salah satu mode di bawah untuk langsung mengaktifkan instrumen kendali",
+    m1_tag:"● Grafik Real-time", m2_tag:"● D-Pad & Servo", m3_tag:"● 25 LED Matriks",
+    mode_live:"● Interaktif & Siap Pakai", hero_eyebrow:"Bluetooth Low Energy · UART",
     hero_h1a:"Kendalikan", hero_h1b:"langsung dari browser.",
     hero_p:"ICONNECT menghubungkan papan BBC micro:bit Anda lewat Web Bluetooth — memantau sensor secara real-time, menggerakkan robot, dan menggambar pada matriks LED 5×5 tanpa perlu instalasi apa pun.",
     s_sent:"Terkirim", s_recv:"Diterima", s_uptime:"Durasi",
@@ -2251,7 +2687,7 @@ const I18N = {
     waiting:"menunggu data"
   },
   en:{
-    disconnected:"Disconnected", connected:"Connected", connecting:"Connecting…",
+    nav_menu:"Navigation", disconnected:"Disconnected", connected:"Connected", connecting:"Connecting…",
     btn_connect:"Connect", btn_disconnect:"Disconnect", cancel:"Cancel",
     t_dash:"Dashboard", t_log:"Log", t_set:"Settings", t_help:"Help", t_dev:"Developer",
     hero_eyebrow:"Bluetooth Low Energy · UART",
@@ -2378,7 +2814,7 @@ Object.assign(I18N.en, {
 
 /* ---------- 日本語 ---------- */
 I18N.ja = {
-  disconnected:"未接続", connected:"接続済み", connecting:"接続中…",
+  nav_menu:"ナビゲーション", disconnected:"未接続", connected:"接続済み", connecting:"接続中…",
   btn_connect:"接続", btn_disconnect:"切断", cancel:"キャンセル",
   t_dash:"ダッシュボード", t_log:"ログ", t_set:"設定", t_help:"ヘルプ", t_dev:"開発者", t_code:"コード",
   hero_eyebrow:"Bluetooth Low Energy · UART",
@@ -2464,7 +2900,7 @@ I18N.ja = {
 
 /* ---------- 中文 ---------- */
 I18N.zh = {
-  disconnected:"未连接", connected:"已连接", connecting:"连接中…",
+  nav_menu:"导航菜单", disconnected:"未连接", connected:"已连接", connecting:"连接中…",
   btn_connect:"连接", btn_disconnect:"断开", cancel:"取消",
   t_dash:"仪表板", t_log:"日志", t_set:"设置", t_help:"帮助", t_dev:"开发者", t_code:"代码",
   hero_eyebrow:"Bluetooth Low Energy · UART",
@@ -2550,7 +2986,7 @@ I18N.zh = {
 
 /* ---------- Español ---------- */
 I18N.es = {
-  disconnected:"Desconectado", connected:"Conectado", connecting:"Conectando…",
+  nav_menu:"Navegación", disconnected:"Desconectado", connected:"Conectado", connecting:"Conectando…",
   btn_connect:"Conectar", btn_disconnect:"Desconectar", cancel:"Cancelar",
   t_dash:"Panel", t_log:"Registro", t_set:"Ajustes", t_help:"Ayuda", t_dev:"Desarrollador", t_code:"Código",
   hero_eyebrow:"Bluetooth Low Energy · UART",
@@ -3220,6 +3656,7 @@ function updateStatus(){
   const chip = $("#statusChip"), btn = $("#connectBtn");
   chip.classList.toggle("on", on);
   $("#statusTxt").textContent = on ? T("connected") : T("disconnected");
+  if ($("#sbStatusTxt")) $("#sbStatusTxt").textContent = on ? T("connected") : T("disconnected");
   btn.className = "btn " + (on ? "btn-danger" : "btn-primary");
   btn.querySelector("span").textContent = on ? T("btn_disconnect") : T("btn_connect");
   $("#antenna").style.opacity = on ? 1 : .35;
@@ -3625,28 +4062,37 @@ $("#cmdSend").onclick = () => { const v = $("#cmdIn").value.trim(); if (v){ send
 $("#cmdIn").onkeydown = e => { if (e.key === "Enter") $("#cmdSend").click(); };
 
 /* ============================================================
-   DASHBOARD MODES
+   DASHBOARD MODES — 3 LARGE INTERACTIVE MODES
    ============================================================ */
 const MODE_TITLE = {sensor:"m1_t", robot:"m2_t", all:"m3_t"};
-$$(".mode").forEach(b => b.onclick = () => { sfx("open"); setMode(b.dataset.mode); });
+let currentMode = "all";
+
 function setMode(m){
-  $("#picker").classList.add("hide");
-  $("#work").classList.remove("hide");
-  $("#work").style.animation = "none"; void $("#work").offsetWidth;
-  $("#work").style.animation = "panelIn .45s var(--ease-out)";
-  $("#workTitle").textContent = T(MODE_TITLE[m]);
+  currentMode = m || "all";
+  $$(".mode").forEach(b => {
+    const isThis = b.dataset.mode === m;
+    b.classList.toggle("active", isThis);
+    const goTxt = b.querySelector(".mode-go-txt");
+    if (goTxt) goTxt.textContent = isThis ? T("mode_active") : T("open");
+  });
+  if ($("#workTitle")) $("#workTitle").textContent = T(MODE_TITLE[m] || "m3_t");
   $("#secSensor").classList.toggle("hide", !(m === "sensor" || m === "all"));
   $("#secRobot").classList.toggle("hide",  !(m === "robot"  || m === "all"));
-  $("#secLed").classList.toggle("hide",    !(m === "robot"  || m === "all"));
-  renderSensors(); paintGrid();
-  window.scrollTo({top:0, behavior:"smooth"});
+  $("#secLed").classList.toggle("hide",    !(m === "all"));
+  renderSensors();
+  if (typeof paintGrid === "function") paintGrid();
 }
-$("#backBtn").onclick = () => {
-  $("#work").classList.add("hide");
-  $("#picker").classList.remove("hide");
-  $("#picker").style.animation = "none"; void $("#picker").offsetWidth;
-  $("#picker").style.animation = "panelIn .45s var(--ease-out)";
-};
+
+$$(".mode").forEach(b => b.onclick = () => {
+  sfx("open");
+  setMode(b.dataset.mode);
+  const work = $("#work");
+  if (work) {
+    work.style.animation = "none";
+    void work.offsetWidth;
+    work.style.animation = "panelIn .4s var(--ease-out)";
+  }
+});
 
 /* ============================================================
    HELP CONTENT
@@ -4293,19 +4739,60 @@ const AUTH = (() => {
 
   function paintAvatar(el, u){
     if (!el) return;
-    el.textContent = initials(u && u.name);
+    if (u && u.pfp){
+      el.style.backgroundImage = "url(\"" + u.pfp + "\")";
+      el.style.backgroundSize = "cover";
+      el.style.backgroundPosition = "center";
+      el.textContent = "";
+      el.classList.add("has-pfp");
+    } else {
+      el.style.backgroundImage = "";
+      el.classList.remove("has-pfp");
+      el.textContent = initials(u && u.name);
+    }
   }
 
   function paintUser(){
     const on = !!user;
     $("#acct").style.display = on ? "" : "none";
-    if (!on) return;
-    $("#acctName").textContent  = (user.name || user.email || "").split(" ")[0];
-    $("#acctName2").textContent = user.name || "—";
-    $("#acctMail").textContent  = user.email || "—";
-    $("#acctProv").textContent  = T("a_signed_in");
-    paintAvatar($("#acctAv"),  user);
-    paintAvatar($("#acctAv2"), user);
+    const u = user || { name: "Pengguna ICONNECT", email: "guest@iconnect.local" };
+    if (on){
+      $("#acctName").textContent  = (user.name || user.email || "").split(" ")[0];
+      $("#acctName2").textContent = user.name || "—";
+      $("#acctMail").textContent  = user.email || "—";
+      $("#acctProv").textContent  = T("a_signed_in");
+      paintAvatar($("#acctAv"),  user);
+      paintAvatar($("#acctAv2"), user);
+    }
+    if ($("#pfpPreview")) paintAvatar($("#pfpPreview"), u);
+    if ($("#pfpDisplayName")) $("#pfpDisplayName").textContent = u.name || "Pengguna ICONNECT";
+    if ($("#pfpDisplayEmail")) $("#pfpDisplayEmail").textContent = u.email || "guest@iconnect.local";
+    if ($("#profNameInp") && document.activeElement !== $("#profNameInp")) $("#profNameInp").value = u.name || "";
+    if ($("#profEmailInp")) $("#profEmailInp").value = u.email || "guest@iconnect.local";
+    if ($("#pfpRemoveBtn")) $("#pfpRemoveBtn").style.display = (u && u.pfp) ? "" : "none";
+  }
+
+  function updateProfile({ name, pfp } = {}){
+    if (!user){
+      user = { name: name || "Pengguna ICONNECT", email: "guest@iconnect.local" };
+    }
+    if (name !== undefined) user.name = name;
+    if (pfp !== undefined){
+      if (pfp === null) delete user.pfp;
+      else user.pfp = pfp;
+    }
+    write(SKEY, user);
+    const db = users();
+    if (user.email && db[user.email]){
+      if (name !== undefined) db[user.email].name = name;
+      if (pfp !== undefined){
+        if (pfp === null) delete db[user.email].pfp;
+        else db[user.email].pfp = pfp;
+      }
+      write(UKEY, db);
+    }
+    paintUser();
+    return user;
   }
 
   function setTab(t){
@@ -4450,7 +4937,7 @@ const AUTH = (() => {
     if (!user) show(); else log("Session restored: " + user.email);
   }
 
-  return {init, show, signOut, get user(){ return user; },
+  return {init, show, signOut, updateProfile, get user(){ return user; },
           relang: () => {
             if (box().classList.contains("show")) setTab(tab);
             showPass($("#auPass").type === "text");   // re-label the eye button
@@ -4578,6 +5065,80 @@ CODE.init();
 paintOut();
 paintDrive();
 AUTH.init();
+
+/* ---------- Profile & PFP Upload Handlers ---------- */
+(() => {
+  const fileInp = $("#pfpFileInput");
+  const triggerBtn = $("#pfpTriggerBtn");
+  const preview = $("#pfpPreview");
+  const removeBtn = $("#pfpRemoveBtn");
+  const saveBtn = $("#saveProfileBtn");
+
+  if (triggerBtn && fileInp) triggerBtn.onclick = () => fileInp.click();
+  if (preview && fileInp){
+    preview.onclick = () => fileInp.click();
+    preview.style.cursor = "pointer";
+  }
+  if (fileInp){
+    fileInp.onchange = e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")){
+        toast(T("pfp_err_type") || "Format berkas harus gambar", "err");
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024){
+        toast(T("pfp_err_size") || "Ukuran gambar maksimal 5 MB", "err");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxDim = 256;
+          let w = img.width, h = img.height;
+          if (w > h){
+            if (w > maxDim){ h = Math.round(h * (maxDim / w)); w = maxDim; }
+          } else {
+            if (h > maxDim){ w = Math.round(w * (maxDim / h)); h = maxDim; }
+          }
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+          AUTH.updateProfile({ pfp: dataUrl });
+          toast(T("pfp_ok") || "Foto profil berhasil diperbarui!", "ok");
+          sfx("open");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      fileInp.value = "";
+    };
+  }
+  if (removeBtn){
+    removeBtn.onclick = () => {
+      AUTH.updateProfile({ pfp: null });
+      toast(T("pfp_removed") || "Foto profil dihapus", "ok");
+    };
+  }
+  if (saveBtn){
+    saveBtn.onclick = () => {
+      const newName = $("#profNameInp") ? $("#profNameInp").value.trim() : "";
+      if (!newName){
+        toast(T("a_err_name") || "Nama tidak boleh kosong", "err");
+        return;
+      }
+      AUTH.updateProfile({ name: newName });
+      toast(T("pfp_save_ok") || "Profil berhasil disimpan!", "ok");
+      sfx("tab");
+    };
+  }
+})();
+
+// Initialize Dashboard with Mode "all" active
+setMode("all");
 log("ICONNECT v2.2 ready");
 if (!navigator.bluetooth) log("Web Bluetooth not supported in this browser", "err");
 
@@ -4630,5 +5191,6 @@ if (!navigator.bluetooth) log("Web Bluetooth not supported in this browser", "er
   el.addEventListener("click", () => { SFX.unlock(); sfx("boot"); finish(); });
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a307af55fa0caa34',t:'MTc4NzYzMDM3NQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a307af55fa0caa34',t:'MTc4NzYzMDM3NQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v3d52b47920f24c319d37e2661827c42b1787588026925" integrity="sha512-d9sL6GJLXn6fInD1+TVXhTcQOsmxeHfmHAvwGDIxp5TO+uo1fiWW7mHomMj4MLRlCsJDTqXzWLHJFFlPCEIj/A==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f"}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a352a6843c7eb29b',t:'MTc4ODQxNjQ0Ng=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
