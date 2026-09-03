@@ -590,6 +590,18 @@ main{flex:1;min-width:0;padding:26px 36px 90px;max-width:1200px;width:100%;margi
 }
 .mode:hover .mode-go{gap:9px}
 
+#work, #secSensor, #secRobot, #secLed, .dash-active-bar{
+  scroll-margin-top: calc(var(--header-h, 66px) + 20px);
+}
+@keyframes sectionPulse{
+  0%{box-shadow:0 0 0 0 var(--brand-line)}
+  50%{box-shadow:0 0 0 5px var(--brand-line)}
+  100%{box-shadow:0 0 0 0 transparent}
+}
+.section-focus-pulse{
+  animation:sectionPulse .6s var(--ease-out);
+}
+
 .dash-active-bar{
   display:flex;align-items:center;justify-content:space-between;
   background:var(--surface-2);border:1px solid var(--line);
@@ -2074,7 +2086,7 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
         <span class="mode-badge" data-i18n="m1_tag">● Grafik Real-time</span>
         <div class="mode-go">
           <span class="mode-go-txt" data-i18n="open">Buka Mode</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
         </div>
       </div>
     </button>
@@ -2092,7 +2104,7 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
         <span class="mode-badge" data-i18n="m2_tag">● D-Pad & Servo</span>
         <div class="mode-go">
           <span class="mode-go-txt" data-i18n="open">Buka Mode</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
         </div>
       </div>
     </button>
@@ -2110,7 +2122,7 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
         <span class="mode-badge" data-i18n="m3_tag">● 25 LED Matriks</span>
         <div class="mode-go">
           <span class="mode-go-txt" data-i18n="open">Buka Mode</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
         </div>
       </div>
     </button>
@@ -2437,7 +2449,7 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
 
         <div class="pfp-meta">
           <h4 id="pfpDisplayName">Pengguna ICONNECT</h4>
-          <p id="pfpDisplayEmail"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="5938322c3719303a3637373c3a2d7735363a3835">[email&#160;protected]</a></p>
+          <p id="pfpDisplayEmail"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="86e7edf3e8c6efe5e9e8e8e3e5f2a8eae9e5e7ea">[email&#160;protected]</a></p>
           <div class="pfp-actions">
             <button type="button" class="btn btn-ghost btn-sm" id="pfpTriggerBtn">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -4083,15 +4095,43 @@ function setMode(m){
   if (typeof paintGrid === "function") paintGrid();
 }
 
+function scrollToWork(mode){
+  setTimeout(() => {
+    let target = $("#work");
+    if (mode === "sensor" && $("#secSensor") && !$("#secSensor").classList.contains("hide")) {
+      target = $("#secSensor");
+    } else if (mode === "robot" && $("#secRobot") && !$("#secRobot").classList.contains("hide")) {
+      target = $("#secRobot");
+    } else if ($("#work")) {
+      target = $("#work");
+    }
+
+    if (target) {
+      const header = document.querySelector("header");
+      const offset = (header ? header.offsetHeight : 66) + 16;
+      const top = target.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - offset;
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: "smooth"
+      });
+      target.classList.remove("section-focus-pulse");
+      void target.offsetWidth;
+      target.classList.add("section-focus-pulse");
+    }
+  }, 50);
+}
+
 $$(".mode").forEach(b => b.onclick = () => {
   sfx("open");
-  setMode(b.dataset.mode);
+  const mode = b.dataset.mode;
+  setMode(mode);
   const work = $("#work");
   if (work) {
     work.style.animation = "none";
     void work.offsetWidth;
     work.style.animation = "panelIn .4s var(--ease-out)";
   }
+  scrollToWork(mode);
 });
 
 /* ============================================================
@@ -5191,6 +5231,5 @@ if (!navigator.bluetooth) log("Web Bluetooth not supported in this browser", "er
   el.addEventListener("click", () => { SFX.unlock(); sfx("boot"); finish(); });
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a307af55fa0caa34',t:'MTc4NzYzMDM3NQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v3d52b47920f24c319d37e2661827c42b1787588026925" integrity="sha512-d9sL6GJLXn6fInD1+TVXhTcQOsmxeHfmHAvwGDIxp5TO+uo1fiWW7mHomMj4MLRlCsJDTqXzWLHJFFlPCEIj/A==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f"}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a352a6843c7eb29b',t:'MTc4ODQxNjQ0Ng=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a307af55fa0caa34',t:'MTc4NzYzMDM3NQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a352af4b7b231333',t:'MTc4ODQxNjgwNQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
