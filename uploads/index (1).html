@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1">
+    <title>Domaah Micro:Bit Version 1.1</title>
+
+    <link rel="icon" type="image/png" href="domaah-logo.png">
+    <link rel="apple-touch-icon" href="domaah-logo.png">
+    <link rel="shortcut icon" type="image/png" href="domaah-logo.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js">
+    </script>
+
+    <style>
+        :root {
+            --bg-color: #08080c;
+            --bg-gradient-1: rgba(30, 60, 120, 0.15);
+            --bg-gradient-2: rgba(120, 40, 140, 0.1);
+            --bg-gradient-3: rgba(0, 200, 180, 0.06);
+            --card-bg: rgba(255, 255, 255, 0.055);
+            --card-bg-hover: rgba(255, 255, 255, 0.09);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --card-hover-border: rgba(255, 255, 255, 0.18);
+            --card-inner-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            --card-outer-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+            --card-hover-shadow: 0 14px 44px rgba(0, 0, 0, 0.48);
+            --text-primary: #f5f5f7;
+            --text-secondary: rgba(255, 255, 255, 0.5);
+            --text-tertiary: rgba(255, 255, 255, 0.35);
+            --accent-blue: #4f9cf7;
+            --accent-blue-glow: rgba(79, 156, 247, 0.35);
+            --accent-green: #34d399;
+            --accent-green-glow: rgba(52, 211, 153, 0.35);
+            --accent-red: #f87171;
+            --accent-red-glow: rgba(248, 113, 113, 0.35);
+            --accent-purple: #a78bfa;
+            --accent-purple-glow: rgba(167, 139, 250, 0.3);
+            --accent-teal: #2dd4bf;
+            --accent-teal-glow: rgba(45, 212, 191, 0.3);
+            --accent-amber: #fbbf24;
+            --accent-amber-glow: rgba(251, 191, 36, 0.3);
+            --glass-blur: blur(40px) saturate(180%);
+            --nav-width: 250px;
+            --border-radius-card: 18px;
+            --border-radius-btn: 12px;
+            --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: 0.4s cubic-bezier(0.3, 1.08, 0.55, 1);
+            --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-tab-slide: 0.4s cubic-bezier(0.3, 1.05, 0.5, 1);
+        }
+
+        body.theme-light {
+            --bg-color: #f0f0f4;
+            --bg-gradient-1: rgba(100, 180, 255, 0.12);
+            --bg-gradient-2: rgba(200, 150, 255, 0.08);
+            --bg-gradient-3: rgba(0, 200, 180, 0.05);
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --card-bg-hover: rgba(255, 255, 255, 0.95);
+            --card-border: rgba(0, 0, 0, 0.08);
+            --card-hover-border: rgba(0, 0, 0, 0.14);
+            --card-inner-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            --card-outer-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            --card-hover-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+            --text-primary: #1a1a2e;
+            --text-secondary: rgba(0, 0, 0, 0.5);
+            --text-tertiary: rgba(0, 0, 0, 0.35);
+            --accent-blue: #3b82f6;
+            --accent-blue-glow: rgba(59, 130, 246, 0.25);
+            --accent-green: #10b981;
+            --accent-green-glow: rgba(16, 185, 129, 0.25);
+            --accent-red: #ef4444;
+            --accent-red-glow: rgba(239, 68, 68, 0.25);
+            --accent-purple: #8b5cf6;
+            --accent-purple-glow: rgba(139, 92, 246, 0.25);
+            --accent-teal: #14b8a6;
+            --accent-teal-glow: rgba(20, 184, 166, 0.2);
+            --accent-amber: #f59e0b;
+            --accent-amber-glow: rgba(245, 158, 11, 0.2);
+            --glass-blur: blur(30px) saturate(160%);
+        }
+
+        body.theme-contrast {
+            --bg-color: #000000;
+            --bg-gradient-1: transparent;
+            --bg-gradient-2: transparent;
+            --bg-gradient-3: transparent;
+            --card-bg: #0a0a0a;
+            --card-bg-hover: #1a1a1a;
+            --card-border: #ffff00;
+            --card-hover-border: #ffff00;
+            --card-inner-shadow: none;
+            --card-outer-shadow: 0 0 20px rgba(255, 255, 0, 0.15);
+            --card-hover-shadow: 0 0 30px rgba(255, 255, 0, 0.25);
+            --text-primary: #ffff00;
+            --text-secondary: #00ffff;
+            --text-tertiary: #00ffffaa;
+            --accent-blue: #00ffff;
+            --accent-blue-glow: rgba(0, 255, 255, 0.3);
+            --accent-green: #00ff00;
+            --accent-green-glow: rgba(0, 255, 0, 0.3);
+            --accent-red: #ff0000;
+            --accent-red-glow: rgba(255, 0, 0, 0.3);
+            --accent-purple: #ff00ff;
+            --accent-purple-glow: rgba(255, 0, 255, 0.3);
+            --accent-teal: #00ffff;
+            --accent-teal-glow: rgba(0, 255, 255, 0.3);
+            --accent-amber: #ffff00;
+            --accent-amber-glow: rgba(255, 255, 0, 0.3);
+            --glass-blur: none;
+            --border-radius-card: 12px;
+            --border-radius-btn: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+        }
+
+        *::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        *::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        *::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 10px;
+        }
+        *::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.4s ease;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -20%;
+            left: -10%;
+            width: 70%;
+            height: 70%;
+            background: radial-gradient(ellipse at center, var(--bg-gradient-1), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            transition: background 0.5s ease;
+            animation: ambientPulse 8s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -20%;
+            right: -10%;
+            width: 70%;
+            height: 70%;
+            background: radial-gradient(ellipse at center, var(--bg-gradient-2), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            transition: background 0.5s ease;
+            animation: ambientPulse2 10s ease-in-out infinite;
+        }
+
+        @keyframes ambientPulse {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+
+        @keyframes ambientPulse2 {
+            0%, 100% { opacity: 0.5; transform: scale(1.1); }
+            50% { opacity: 0.8; transform: scale(1); }
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            z-index: 1;
+            flex-direction: row; /* default kiri */
+        }
+
+        nav {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-right: 1px solid var(--card-border);
+            padding: 24px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 10;
+            min-width: var(--nav-width);
+            width: var(--nav-width);
+            flex-shrink: 0;
+            transition: all var(--transition-smooth);
+            box-shadow: 4px 0 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -0.3px;
+            transition: all var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .brand-title:hover {
+            filter: brightness(1.2);
+        }
+
+        .widgets-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 14px 12px;
+            border-radius: 14px;
+            border: 1px solid var(--card-border);
+            transition: all var(--transition-smooth);
+        }
+        .widgets-box:hover {
+            border-color: var(--card-hover-border);
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        .widget-item {
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.2px;
+            transition: all var(--transition-fast);
+        }
+        .widget-item svg {
+            opacity: 0.7;
+            transition: all var(--transition-fast);
+        }
+        .widget-item:hover svg {
+            opacity: 1;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent-red);
+            transition: all 0.4s cubic-bezier(0.3, 1.05, 0.4, 1);
+            position: relative;
+            box-shadow: 0 0 8px var(--accent-red-glow);
+        }
+        .status-dot.connected {
+            background: var(--accent-green);
+            box-shadow: 0 0 12px var(--accent-green-glow);
+            animation: statusPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { box-shadow: 0 0 8px var(--accent-green-glow); }
+            50% { box-shadow: 0 0 22px var(--accent-green-glow); }
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex-grow: 1;
+        }
+
+        .nav-links li {
+            padding: 12px 16px;
+            border-radius: var(--border-radius-btn);
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            transition: background var(--transition-smooth),
+                color var(--transition-fast),
+                box-shadow var(--transition-smooth),
+                transform var(--transition-bounce);
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+            letter-spacing: 0.2px;
+        }
+        .nav-links li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--accent-blue);
+            border-radius: 0 3px 3px 0;
+            transform: scaleY(0);
+            transition: transform var(--transition-bounce);
+        }
+        .nav-links li:hover {
+            background: var(--card-bg-hover);
+            color: var(--text-primary);
+            transform: translateX(2px);
+        }
+        .nav-links li:hover::before {
+            transform: scaleY(0.4);
+        }
+        .nav-links li.active {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 4px 16px var(--accent-blue-glow);
+            transform: translateX(0);
+        }
+        .nav-links li.active::before {
+            transform: scaleY(1);
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .btn-connect {
+            padding: 14px 20px;
+            border: none;
+            border-radius: var(--border-radius-btn);
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.45s cubic-bezier(0.3, 1.05, 0.4, 1);
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 20px var(--accent-blue-glow);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .btn-connect::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 20%, rgba(255, 255, 255, 0.2) 50%, transparent 80%);
+            animation: shimmer 3s infinite;
+            pointer-events: none;
+        }
+        @keyframes shimmer {
+            0% { left: -100%; }
+            60%, 100% { left: 100%; }
+        }
+        .btn-connect:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 28px var(--accent-blue-glow);
+            filter: brightness(1.1);
+        }
+        .btn-connect:active {
+            transform: translateY(0) scale(0.96);
+            box-shadow: 0 2px 10px var(--accent-blue-glow);
+        }
+        .btn-disconnect {
+            background: linear-gradient(135deg, var(--accent-red), #dc2626);
+            box-shadow: 0 4px 20px var(--accent-red-glow);
+        }
+        .btn-disconnect:hover {
+            box-shadow: 0 8px 28px var(--accent-red-glow);
+        }
+
+        main {
+            flex-grow: 1;
+            padding: 28px;
+            overflow-y: auto;
+            position: relative;
+            display: grid;
+            grid-template-areas: "tab";
+            grid-template-columns: 1fr;
+            align-content: start;
+            transition: padding var(--transition-smooth);
+        }
+
+        .tab-content {
+            grid-area: tab;
+            display: none;
+            opacity: 1;
+            transform: translateX(0);
+            will-change: opacity, transform;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        .tab-content.slide-out-left {
+            display: block;
+            animation: slideOutToLeft 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            pointer-events: none;
+        }
+        .tab-content.slide-out-right {
+            display: block;
+            animation: slideOutToRight 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            pointer-events: none;
+        }
+        .tab-content.slide-in-from-right {
+            display: block;
+            animation: slideInFromRight 0.4s cubic-bezier(0.3, 1.05, 0.5, 1) forwards;
+        }
+        .tab-content.slide-in-from-left {
+            display: block;
+            animation: slideInFromLeft 0.4s cubic-bezier(0.3, 1.05, 0.5, 1) forwards;
+        }
+
+        @keyframes slideInFromRight {
+            from { opacity: 0; transform: translateX(80px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInFromLeft {
+            from { opacity: 0; transform: translateX(-80px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideOutToLeft {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(-80px); }
+        }
+        @keyframes slideOutToRight {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(80px); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOutScale {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(0.94); }
+        }
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.96) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .start-project-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 80vh;
+            text-align: center;
+            gap: 18px;
+        }
+        .start-project-container h1 {
+            font-size: 2.6rem;
+            margin-bottom: 24px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+            background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: all var(--transition-smooth);
+        }
+
+        .big-btn {
+            width: 100%;
+            max-width: 420px;
+            padding: 20px 28px;
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            transition: all var(--transition-bounce);
+            letter-spacing: 0.3px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            text-align: left;
+        }
+        .big-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-blue);
+            border-radius: 0 4px 4px 0;
+            transform: scaleY(0);
+            transition: transform var(--transition-smooth);
+        }
+        .big-btn:hover {
+            background: var(--card-bg-hover);
+            transform: translateY(-3px) scale(1.02);
+            border-color: var(--accent-blue);
+            box-shadow: var(--card-hover-shadow);
+        }
+        .big-btn:hover::before {
+            transform: scaleY(1);
+        }
+        .big-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            align-items: center;
+        }
+        .header-bar h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .btn-back {
+            padding: 10px 20px;
+            border-radius: 10px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all var(--transition-bounce);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+        }
+        .btn-back:hover {
+            background: var(--card-bg-hover);
+            border-color: var(--card-hover-border);
+            transform: translateY(-2px);
+            box-shadow: var(--card-outer-shadow);
+        }
+        .btn-back:active {
+            transform: translateY(0) scale(0.95);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 22px;
+            margin-bottom: 22px;
+        }
+        .grid .card {
+            animation: fadeInUp 0.5s cubic-bezier(0.3, 1.05, 0.4, 1) backwards;
+        }
+        .grid .card:nth-child(1) { animation-delay: 0.03s; }
+        .grid .card:nth-child(2) { animation-delay: 0.09s; }
+        .grid .card:nth-child(3) { animation-delay: 0.15s; }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--border-radius-card);
+            padding: 24px;
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            box-shadow: var(--card-outer-shadow);
+            transition: all var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            pointer-events: none;
+        }
+        .card:hover {
+            border-color: var(--card-hover-border);
+            box-shadow: var(--card-hover-shadow);
+            transform: translateY(-3px);
+        }
+        .card h3 {
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            transition: all var(--transition-fast);
+        }
+        .card:hover h3 {
+            color: var(--text-primary);
+        }
+        .metric {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            transition: all var(--transition-fast);
+            margin-bottom: 8px;
+        }
+
+        .dpad-container {
+            display: grid;
+            grid-template-columns: repeat(3, 76px);
+            grid-template-rows: repeat(3, 76px);
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0 16px;
+            perspective: 600px;
+        }
+        .ctl-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.28s cubic-bezier(0.3, 1.05, 0.4, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        .ctl-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 60%);
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+            pointer-events: none;
+        }
+        .ctl-btn:hover {
+            background: var(--card-bg-hover);
+            border-color: var(--card-hover-border);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        .ctl-btn:hover::before {
+            opacity: 1;
+        }
+        .ctl-btn:active {
+            background: var(--accent-blue);
+            transform: scale(0.88);
+            transition: all 0.08s ease-out;
+            box-shadow: 0 2px 8px var(--accent-blue-glow), inset 0 2px 8px rgba(0, 0, 0, 0.3);
+            border-color: transparent;
+        }
+        .ctl-btn svg {
+            width: 36px;
+            height: 36px;
+            fill: var(--text-primary);
+            transition: all 0.2s cubic-bezier(0.3, 1.05, 0.4, 1);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+        .ctl-btn:active svg {
+            fill: #fff;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
+            transform: scale(0.85);
+        }
+
+        .btn-up { grid-column: 2; grid-row: 1; }
+        .btn-left { grid-column: 1; grid-row: 2; }
+        .btn-horn {
+            grid-column: 2;
+            grid-row: 2;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+        .btn-horn:hover { background: rgba(255, 255, 255, 0.1); }
+        .btn-horn:active {
+            background: var(--accent-amber);
+            box-shadow: 0 2px 12px var(--accent-amber-glow);
+        }
+        .btn-right { grid-column: 3; grid-row: 2; }
+        .btn-down { grid-column: 2; grid-row: 3; }
+
+        .range-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            outline: none;
+            margin: 14px 0;
+            transition: all 0.3s cubic-bezier(0.3, 1.05, 0.4, 1);
+            cursor: pointer;
+            position: relative;
+        }
+        .theme-light .range-slider { background: rgba(0, 0, 0, 0.15); }
+        .theme-contrast .range-slider { background: rgba(255, 255, 0, 0.3); }
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+            box-shadow: 0 2px 12px var(--accent-blue-glow), 0 0 0 4px rgba(255, 255, 255, 0.1);
+            transition: all 0.28s cubic-bezier(0.3, 1.05, 0.4, 1);
+            border: none;
+        }
+        .range-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 3px 18px var(--accent-blue-glow), 0 0 0 6px rgba(255, 255, 255, 0.15);
+        }
+        .range-slider::-webkit-slider-thumb:active {
+            transform: scale(0.92);
+            transition: all 0.08s ease-out;
+            box-shadow: 0 1px 6px var(--accent-blue-glow), 0 0 0 3px rgba(255, 255, 255, 0.2);
+        }
+        .range-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+            box-shadow: 0 2px 12px var(--accent-blue-glow), 0 0 0 4px rgba(255, 255, 255, 0.1);
+            transition: all 0.28s cubic-bezier(0.3, 1.05, 0.4, 1);
+            border: none;
+        }
+
+        .log-box {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 18px;
+            height: calc(100vh - 140px);
+            overflow-y: auto;
+            font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.82rem;
+            line-height: 1.7;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all var(--transition-smooth);
+            letter-spacing: 0.2px;
+        }
+        .log-box:hover {
+            border-color: var(--card-hover-border);
+        }
+        .log-item {
+            margin-bottom: 3px;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+            padding: 2px 4px;
+            border-radius: 4px;
+            animation: fadeInUp 0.25s cubic-bezier(0.3, 1.05, 0.4, 1);
+        }
+        .log-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            padding-left: 8px;
+        }
+        .log-item.tx { color: var(--accent-blue); }
+        .log-item.rx { color: var(--accent-green); }
+        .log-item.err { color: var(--accent-red); }
+        .log-item.sys { color: var(--accent-purple); }
+
+        .form-group {
+            margin-bottom: 24px;
+            transition: all var(--transition-smooth);
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            transition: all var(--transition-fast);
+        }
+        .form-group:hover label {
+            color: var(--text-primary);
+        }
+        .form-group select {
+            width: 100%;
+            max-width: 420px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+            transition: all var(--transition-bounce);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.5)' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 44px;
+        }
+        .form-group select:hover {
+            border-color: var(--card-hover-border);
+            background-color: var(--card-bg-hover);
+            transform: translateY(-1px);
+        }
+        .form-group select:active {
+            transform: translateY(0) scale(0.99);
+        }
+        .form-group select:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px var(--accent-blue-glow);
+        }
+        .form-group option {
+            background: #1a1a2e;
+            color: #fff;
+            padding: 8px;
+        }
+
+        .list-info {
+            line-height: 2;
+            margin-left: 24px;
+            margin-bottom: 20px;
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            transition: all var(--transition-smooth);
+        }
+        .list-info li {
+            transition: all var(--transition-fast);
+            padding: 2px 0;
+        }
+        .list-info li:hover {
+            color: var(--text-primary);
+            transform: translateX(4px);
+        }
+
+        .dev-link {
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-weight: 700;
+            transition: all var(--transition-fast);
+            position: relative;
+        }
+        .dev-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-blue);
+            border-radius: 2px;
+            transition: width var(--transition-smooth);
+        }
+        .dev-link:hover::after {
+            width: 100%;
+        }
+        .dev-link:hover {
+            filter: brightness(1.2);
+        }
+
+        /* LOADING OVERLAY – ENHANCED */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s cubic-bezier(0.3, 1.05, 0.4, 1),
+                visibility 0.5s cubic-bezier(0.3, 1.05, 0.4, 1);
+            pointer-events: none;
+        }
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .search-text-3d {
+            display: flex;
+            gap: 4px;
+            perspective: 800px;
+            margin-bottom: 20px;
+            animation: textFloat 4s infinite ease-in-out;
+        }
+
+        @keyframes textFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .search-text-3d span {
+            font-size: 3.2rem;
+            font-weight: 800;
+            color: #fff;
+            transform-style: preserve-3d;
+            display: inline-block;
+            animation: letterWave 3.2s infinite cubic-bezier(0.45, 0, 0.55, 1);
+            letter-spacing: -1px;
+            will-change: transform, opacity, color, text-shadow;
+        }
+
+        .search-text-3d span:nth-child(1) { animation-delay: 0.0s; }
+        .search-text-3d span:nth-child(2) { animation-delay: 0.1s; }
+        .search-text-3d span:nth-child(3) { animation-delay: 0.2s; }
+        .search-text-3d span:nth-child(4) { animation-delay: 0.3s; }
+        .search-text-3d span:nth-child(5) { animation-delay: 0.4s; }
+        .search-text-3d span:nth-child(6) { animation-delay: 0.5s; }
+        .search-text-3d span:nth-child(7) { animation-delay: 0.6s; }
+        .search-text-3d span:nth-child(8) { animation-delay: 0.7s; }
+        .search-text-3d span:nth-child(9) { animation-delay: 0.8s; }
+
+        @keyframes letterWave {
+            0%, 100% {
+                transform: translateY(0) rotateX(0deg) scale(1);
+                color: var(--accent-blue);
+                text-shadow: 0 0 22px var(--accent-blue-glow), 0 0 50px var(--accent-blue-glow);
+                opacity: 0.75;
+            }
+            25% {
+                transform: translateY(-14px) rotateX(110deg) scale(1.08);
+                color: #ffffff;
+                text-shadow: 0 0 28px rgba(255, 255, 255, 0.65);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(5px) rotateX(220deg) scale(1);
+                color: var(--accent-purple);
+                text-shadow: 0 0 24px var(--accent-purple-glow), 0 0 52px var(--accent-purple-glow);
+                opacity: 0.85;
+            }
+            75% {
+                transform: translateY(-8px) rotateX(330deg) scale(1.06);
+                color: #ffffff;
+                text-shadow: 0 0 20px rgba(255, 255, 255, 0.55);
+                opacity: 1;
+            }
+        }
+
+        .loading-bar-container {
+            width: 220px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        .loading-bar-progress {
+            height: 100%;
+            width: 45%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple), var(--accent-teal));
+            background-size: 200% 100%;
+            animation: loadingBarSweep 2.4s infinite cubic-bezier(0.45, 0, 0.55, 1);
+            position: relative;
+        }
+        @keyframes loadingBarSweep {
+            0% { transform: translateX(-120%); background-position: 0% 50%; }
+            50% { transform: translateX(160%); background-position: 100% 50%; }
+            100% { transform: translateX(-120%); background-position: 0% 50%; }
+        }
+
+        .loading-subtext {
+            color: var(--text-secondary);
+            margin-top: 4px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            animation: pulseText 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .loading-overlay::after {
+            content: '';
+            position: absolute;
+            bottom: 22%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+            animation: scanLine 2.2s ease-in-out infinite;
+            border-radius: 2px;
+        }
+        @keyframes scanLine {
+            0%, 100% { opacity: 0.25; width: 140px; }
+            50% { opacity: 0.9; width: 240px; }
+        }
+
+        .metric:hover { filter: brightness(1.2); }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav { min-width: 200px; width: 200px; padding: 16px 12px; gap: 14px; }
+            .brand-title { font-size: 0.95rem; }
+            .nav-links li { padding: 10px 12px; font-size: 0.82rem; }
+            main { padding: 16px; }
+            .grid { grid-template-columns: 1fr; gap: 16px; }
+            .start-project-container h1 { font-size: 2rem; }
+            .dpad-container { grid-template-columns: repeat(3, 62px); grid-template-rows: repeat(3, 62px); gap: 8px; }
+            .ctl-btn svg { width: 28px; height: 28px; }
+            .search-text-3d span { font-size: 2.4rem; }
+        }
+
+        @media (max-width: 480px) {
+            nav { min-width: 160px; width: 160px; padding: 10px 8px; gap: 10px; }
+            .brand-title { font-size: 0.8rem; }
+            .nav-links li { padding: 8px 10px; font-size: 0.75rem; }
+            main { padding: 12px; }
+            .big-btn { padding: 16px 20px; font-size: 0.9rem; }
+            .metric { font-size: 1.6rem; }
+            .search-text-3d span { font-size: 1.9rem; }
+            .loading-bar-container { width: 160px; }
+        }
+    </style>
+</head>
+<body class="theme-dark">
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="search-text-3d">
+            <span>S</span><span>E</span><span>A</span><span>R</span><span>C</span><span>H</span><span>I</span><span>N</span><span>G</span>
+        </div>
+        <div class="loading-bar-container">
+            <div class="loading-bar-progress"></div>
+        </div>
+        <p id="loadingSubtext" class="loading-subtext">Mencari Micro:bit...</p>
+    </div>
+
+    <div id="appContainer" class="app-container">
+        <!-- NAVIGATION SIDEBAR (tetap di kiri) -->
+        <nav>
+            <div class="brand-title">Domaah Micro:Bit Version 1.0</div>
+            <div class="widgets-box">
+                <div class="widget-item">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/></svg>
+                    <span id="clockWidget">00:00:00</span>
+                </div>
+                <div class="widget-item">
+                    <span id="statusDot" class="status-dot"></span>
+                    <span id="statusText" data-i18n="disconnected">Terputus</span>
+                </div>
+            </div>
+
+            <ul class="nav-links">
+                <li class="active" onclick="switchTab('dashboard')" data-i18n="menu_dashboard">Dashboard</li>
+                <li onclick="switchTab('log')">Log</li>
+                <li onclick="switchTab('settings')" data-i18n="menu_settings">Setting</li>
+                <li onclick="switchTab('help')">Help</li>
+                <li onclick="switchTab('developer')">Developer</li>
+            </ul>
+
+            <button id="connectBtn" class="btn-connect" data-i18n="btn_connect">Hubungkan Bluetooth</button>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <main>
+            <section id="tab-dashboard" class="tab-content active">
+                <div id="dash-start" class="start-project-container">
+                    <h1 data-i18n="start_project">Start Project</h1>
+                    <button class="big-btn" onclick="setDashMode('sensor')">1. Sensor Preview</button>
+                    <button class="big-btn" onclick="setDashMode('robot')">2. Robot Controller</button>
+                    <button class="big-btn" onclick="setDashMode('all')">3. All Preview</button>
+                </div>
+
+                <div id="dash-workarea" style="display: none;">
+                    <div class="header-bar">
+                        <h2 id="dash-title">Mode</h2>
+                        <button class="btn-back" onclick="resetDashboard()" data-i18n="btn_back">Kembali</button>
+                    </div>
+
+                    <div id="sec-sensor" class="grid" style="display: none;">
+                        <div class="card">
+                            <h3 data-i18n="temp">Suhu</h3>
+                            <div class="metric" id="val-suhu">-- °C</div>
+                            <div style="height: 110px;"><canvas id="chartSuhu"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3 data-i18n="hum">Kelembaban</h3>
+                            <div class="metric" id="val-kelembaban">-- %</div>
+                            <div style="height: 110px;"><canvas id="chartKelembaban"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div id="sec-robot" class="grid" style="display: none;">
+                        <div class="card" style="grid-column: 1 / -1; display:flex; flex-direction:column; align-items:center;">
+                            <h3 data-i18n="dpad">Kontrol Arah</h3>
+                            <div class="dpad-container">
+                                <button data-action="up" class="ctl-btn btn-up">
+                                    <svg viewBox="0 0 200 200"><path d="M109.9 5.3c-1.3-1.3-2.8-2.3-4.5-3 -3.4-1.4-7.2-1.4-10.7 0 -1.8 0.7-3.3 1.8-4.6 3.1L34.8 60.7c-5.5 5.4-5.5 14.2 0 19.7 5.4 5.4 14.3 5.4 19.7 0l31.5-31.5v135.9c0 7.7 6.2 14 13.9 14 7.8 0 14-6.3 14-14V48.9l31.5 31.5c5.4 5.4 14.3 5.5 19.7 0 5.5-5.5 5.4-14.3 0-19.8L109.9 5.3z"/></svg>
+                                </button>
+                                <button data-action="left" class="ctl-btn btn-left">
+                                    <svg viewBox="0 0 200 200"><path transform="rotate(-90 100 100)" d="M109.9 5.3c-1.3-1.3-2.8-2.3-4.5-3 -3.4-1.4-7.2-1.4-10.7 0 -1.8 0.7-3.3 1.8-4.6 3.1L34.8 60.7c-5.5 5.4-5.5 14.2 0 19.7 5.4 5.4 14.3 5.4 19.7 0l31.5-31.5v135.9c0 7.7 6.2 14 13.9 14 7.8 0 14-6.3 14-14V48.9l31.5 31.5c5.4 5.4 14.3 5.5 19.7 0 5.5-5.5 5.4-14.3 0-19.8L109.9 5.3z"/></svg>
+                                </button>
+                                <button data-action="horn" class="ctl-btn btn-horn">
+                                    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="var(--text-primary)"/></svg>
+                                </button>
+                                <button data-action="right" class="ctl-btn btn-right">
+                                    <svg viewBox="0 0 200 200"><path transform="rotate(90 100 100)" d="M109.9 5.3c-1.3-1.3-2.8-2.3-4.5-3 -3.4-1.4-7.2-1.4-10.7 0 -1.8 0.7-3.3 1.8-4.6 3.1L34.8 60.7c-5.5 5.4-5.5 14.2 0 19.7 5.4 5.4 14.3 5.4 19.7 0l31.5-31.5v135.9c0 7.7 6.2 14 13.9 14 7.8 0 14-6.3 14-14V48.9l31.5 31.5c5.4 5.4 14.3 5.5 19.7 0 5.5-5.5 5.4-14.3 0-19.8L109.9 5.3z"/></svg>
+                                </button>
+                                <button data-action="down" class="ctl-btn btn-down">
+                                    <svg viewBox="0 0 200 200"><path transform="rotate(180 100 100)" d="M109.9 5.3c-1.3-1.3-2.8-2.3-4.5-3 -3.4-1.4-7.2-1.4-10.7 0 -1.8 0.7-3.3 1.8-4.6 3.1L34.8 60.7c-5.5 5.4-5.5 14.2 0 19.7 5.4 5.4 14.3 5.4 19.7 0l31.5-31.5v135.9c0 7.7 6.2 14 13.9 14 7.8 0 14-6.3 14-14V48.9l31.5 31.5c5.4 5.4 14.3 5.5 19.7 0 5.5-5.5 5.4-14.3 0-19.8L109.9 5.3z"/></svg>
+                                </button>
+                            </div>
+                            <div style="width:100%; max-width:420px;">
+                                <label style="color:var(--text-secondary); font-weight:600; font-size:0.85rem;">Slider 1: <span id="val-slider1" style="color:var(--text-primary);">0</span></label>
+                                <input type="range" class="range-slider" min="0" max="180" value="0" oninput="sendControl('c', this.value); document.getElementById('val-slider1').innerText=this.value;">
+                                <br>
+                                <label style="color:var(--text-secondary); font-weight:600; font-size:0.85rem;">Slider 2: <span id="val-slider2" style="color:var(--text-primary);">0</span></label>
+                                <input type="range" class="range-slider" min="0" max="180" value="0" step="5" oninput="sendControl('x', this.value); document.getElementById('val-slider2').innerText=this.value;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-log" class="tab-content">
+                <h2 style="font-weight:700; letter-spacing:-0.3px; margin-bottom:6px;">System Log</h2>
+                <p style="color:var(--text-secondary); margin-bottom: 14px; font-size:0.9rem;" data-i18n="log_desc">Log akan mengirim data-data apa saja yang masuk ke program.</p>
+                <button class="btn-back" style="margin-bottom: 12px;" onclick="document.getElementById('fullLogBox').innerHTML=''">Clear Log</button>
+                <div id="fullLogBox" class="log-box"></div>
+            </section>
+
+            <section id="tab-settings" class="tab-content">
+                <h2 style="font-weight:700; letter-spacing:-0.3px; margin-bottom:8px;" data-i18n="menu_settings">Pengaturan</h2>
+                <br>
+                <div class="form-group">
+                    <label data-i18n="set_theme">1. Theme (Tema)</label>
+                    <select id="selTheme" onchange="applySettings()">
+                        <option value="theme-dark">Dark (Ori)</option>
+                        <option value="theme-light">Light</option>
+                        <option value="theme-contrast">High Contrast</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="set_lang">2. Language (Bahasa)</label>
+                    <select id="selLang" onchange="applySettings()">
+                        <option value="id">Indonesia (Ori)</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+                <!-- Bagian posisi navigasi telah dihapus -->
+            </section>
+
+            <section id="tab-help" class="tab-content">
+                <h2 style="font-weight:700; letter-spacing:-0.3px; margin-bottom:12px;">Help & Panduan</h2>
+                <br>
+                <h3 style="color:var(--accent-blue); font-weight:700; font-size:1.1rem; margin-bottom:8px;">Langkah - Langkah:</h3>
+                <ol class="list-info">
+                    <li>Buat Project melalui menu Dashboard ("Start Project").</li>
+                    <li>(Jika memilih Robot/All) Gunakan D-pad untuk menggerakkan robot.</li>
+                    <li>(Jika memilih Sensor/All) Temperatur dan Sensor selalu diupdate secara real-time.</li>
+                    <li>Menu Log akan merekam segala aktivitas dan pertukaran data yang masuk ke program.</li>
+                    <li>Output kontrol (Slider) dapat digeser dari 0 hingga batas maksimum sesuai kebutuhan.</li>
+                </ol>
+                <h3 style="color:var(--accent-green); font-weight:700; font-size:1.1rem; margin-bottom:8px;">Tips:</h3>
+                <ul class="list-info">
+                    <li>Gunakan browser dengan kecepatan yang stabil seperti Microsoft Edge atau Google Chrome.</li>
+                    <li>Gunakan kode perintah (Up, Down, Left, Right) untuk mempermudah pergerakan.</li>
+                </ul>
+            </section>
+
+            <section id="tab-developer" class="tab-content">
+                <h2 style="font-weight:700; letter-spacing:-0.3px; margin-bottom:12px;">Developer</h2>
+                <br>
+                <div class="card" style="max-width: 500px;">
+                    <ul style="list-style: none; line-height: 2.8;">
+                        <li><strong>Supported by :</strong> <a href="https://domaah.biz.id" target="_blank" class="dev-link">Domaah</a></li>
+                        <li><strong>Owner :</strong> <a href="https://muhammadalifalhafidz.vercel.app" target="_blank" class="dev-link">Muhammad Alif Alhafidz</a></li>
+                        <li><strong>WhatsApp :</strong> <a href="https://wa.me/628811078080" target="_blank" class="dev-link">+62 881-1078-080</a></li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const dict = {
+            id: {
+                disconnected: "Terputus",
+                connected: "Terhubung",
+                menu_dashboard: "Dashboard",
+                menu_settings: "Setting",
+                btn_connect: "Hubungkan Bluetooth",
+                btn_disconnect: "Putuskan Koneksi",
+                start_project: "Start Project",
+                btn_back: "Kembali",
+                temp: "Suhu",
+                hum: "Kelembaban",
+                dpad: "Kontrol Arah",
+                log_desc: "Log akan mengirim data-data apa saja yang masuk ke program.",
+                set_theme: "1. Theme (Tema)",
+                set_lang: "2. Language (Bahasa)"
+            },
+            en: {
+                disconnected: "Disconnected",
+                connected: "Connected",
+                menu_dashboard: "Dashboard",
+                menu_settings: "Settings",
+                btn_connect: "Connect Bluetooth",
+                btn_disconnect: "Disconnect",
+                start_project: "Start Project",
+                btn_back: "Go Back",
+                temp: "Temperature",
+                hum: "Humidity",
+                dpad: "Direction Control",
+                log_desc: "The log will record all data flowing into the program.",
+                set_theme: "1. Theme",
+                set_lang: "2. Language"
+            }
+        };
+
+        // Tab switching dengan slide animation
+        const tabOrder = ['dashboard', 'log', 'settings', 'help', 'developer'];
+        let activeTabId = 'dashboard';
+        let isTabAnimating = false;
+
+        function switchTab(tabId) {
+            if (isTabAnimating || tabId === activeTabId) return;
+            isTabAnimating = true;
+
+            const currentTab = document.getElementById(`tab-${activeTabId}`);
+            const nextTab = document.getElementById(`tab-${tabId}`);
+            const navItems = [...document.querySelectorAll('.nav-links li')];
+
+            const currentIndex = tabOrder.indexOf(activeTabId);
+            const nextIndex = tabOrder.indexOf(tabId);
+            const goingRight = nextIndex > currentIndex;
+
+            navItems.forEach(el => el.classList.remove('active'));
+            const targetNav = navItems.find(el => el.getAttribute('onclick')?.includes(tabId));
+            if (targetNav) targetNav.classList.add('active');
+
+            currentTab.classList.remove('active');
+            currentTab.classList.add(goingRight ? 'slide-out-left' : 'slide-out-right');
+
+            setTimeout(() => {
+                nextTab.classList.add('active');
+                nextTab.classList.add(goingRight ? 'slide-in-from-right' : 'slide-in-from-left');
+
+                setTimeout(() => {
+                    currentTab.classList.remove('slide-out-left', 'slide-out-right');
+                    nextTab.classList.remove('slide-in-from-right', 'slide-in-from-left');
+                    activeTabId = tabId;
+                    isTabAnimating = false;
+                }, 430);
+            }, 50);
+        }
+
+        function setDashMode(mode) {
+            const startEl = document.getElementById('dash-start');
+            const workEl = document.getElementById('dash-workarea');
+
+            startEl.style.animation = 'fadeOutScale 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards';
+
+            setTimeout(() => {
+                startEl.style.display = 'none';
+                startEl.style.animation = '';
+                workEl.style.display = 'block';
+                workEl.style.animation = 'fadeInScale 0.42s cubic-bezier(0.3, 1.05, 0.4, 1) forwards';
+
+                const secSensor = document.getElementById('sec-sensor');
+                const secRobot = document.getElementById('sec-robot');
+
+                if (mode === 'sensor') {
+                    secSensor.style.display = 'grid';
+                    secRobot.style.display = 'none';
+                    document.getElementById('dash-title').innerText = "Sensor Preview";
+                } else if (mode === 'robot') {
+                    secSensor.style.display = 'none';
+                    secRobot.style.display = 'grid';
+                    document.getElementById('dash-title').innerText = "Robot Controller";
+                } else {
+                    secSensor.style.display = 'grid';
+                    secRobot.style.display = 'grid';
+                    document.getElementById('dash-title').innerText = "All Preview";
+                }
+
+                secSensor.querySelectorAll('.card').forEach((card, i) => {
+                    card.style.animation = 'none';
+                    void card.offsetWidth;
+                    card.style.animation = `fadeInUp 0.5s cubic-bezier(0.3, 1.05, 0.4, 1) ${i * 0.06}s backwards`;
+                });
+                secRobot.querySelectorAll('.card').forEach((card, i) => {
+                    card.style.animation = 'none';
+                    void card.offsetWidth;
+                    card.style.animation = `fadeInUp 0.5s cubic-bezier(0.3, 1.05, 0.4, 1) ${i * 0.06}s backwards`;
+                });
+
+                setTimeout(() => {
+                    workEl.style.animation = '';
+                }, 500);
+            }, 280);
+        }
+
+        function resetDashboard() {
+            const startEl = document.getElementById('dash-start');
+            const workEl = document.getElementById('dash-workarea');
+
+            workEl.style.animation = 'fadeOutScale 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards';
+
+            setTimeout(() => {
+                workEl.style.display = 'none';
+                workEl.style.animation = '';
+                startEl.style.display = 'flex';
+                startEl.style.animation = 'fadeInScale 0.38s cubic-bezier(0.3, 1.05, 0.4, 1) forwards';
+
+                setTimeout(() => {
+                    startEl.style.animation = '';
+                }, 400);
+            }, 250);
+        }
+
+        function applySettings() {
+            const theme = document.getElementById('selTheme').value;
+            const lang = document.getElementById('selLang').value;
+
+            document.body.className = theme;
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[lang] && dict[lang][key]) {
+                    if (el.tagName === 'INPUT') el.value = dict[lang][key];
+                    else el.innerText = dict[lang][key];
+                }
+            });
+            updateStatusUI();
+        }
+
+        setInterval(() => {
+            document.getElementById('clockWidget').innerText = new Date().toLocaleTimeString();
+        }, 1000);
+
+        function createChart(ctxId, color) {
+            return new Chart(document.getElementById(ctxId), {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        borderColor: color,
+                        borderWidth: 2.5,
+                        tension: 0.45,
+                        pointRadius: 0,
+                        fill: true,
+                        backgroundColor: color + '22',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: 'rgba(0,0,0,0.8)',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            borderColor: 'rgba(255,255,255,0.2)',
+                            borderWidth: 1,
+                            cornerRadius: 8,
+                            displayColors: false,
+                        }
+                    },
+                    scales: {
+                        x: { display: false, grid: { display: false } },
+                        y: {
+                            ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 10 } },
+                            grid: { color: 'rgba(255,255,255,0.08)', drawBorder: false },
+                            border: { display: false }
+                        }
+                    },
+                    interaction: { intersect: false, mode: 'index' }
+                }
+            });
+        }
+        const chartSuhu = createChart('chartSuhu', '#4f9cf7');
+        const chartKelembaban = createChart('chartKelembaban', '#34d399');
+
+        const UART_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+        const RX_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+        const TX_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+        let bleDevice = null;
+        let txCharacteristic = null;
+        const logBox = document.getElementById('fullLogBox');
+
+        function sysLog(msg, type = 'sys') {
+            const time = new Date().toLocaleTimeString();
+            const div = document.createElement('div');
+            div.className = `log-item ${type}`;
+            div.innerText = `[${time}] ${msg}`;
+            logBox.appendChild(div);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        async function sendUART(data) {
+            if (!txCharacteristic) return;
+            try {
+                await txCharacteristic.writeValue(new TextEncoder().encode(data + "\n"));
+                sysLog(`TX -> ${data}`, 'tx');
+            } catch (err) {
+                sysLog(`Error TX: ${err.message}`, 'err');
+            }
+        }
+
+        function sendControl(prefix, value) {
+            sendUART(`${prefix}${value}`);
+        }
+
+        function bindPress(el, action) {
+            el.addEventListener("pointerdown", (e) => {
+                if (e.pointerType !== "mouse") e.preventDefault();
+                if (e.pointerType === "mouse" && e.button !== 0) return;
+                sendUART(action);
+                if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+            }, { passive: false });
+
+            const stop = (e) => {
+                sendUART("stop");
+                if (e && e.pointerId != null && el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) {
+                    el.releasePointerCapture(e.pointerId);
+                }
+            };
+
+            el.addEventListener("pointerup", stop, { passive: true });
+            el.addEventListener("pointercancel", stop, { passive: true });
+            el.addEventListener("pointerleave", stop, { passive: true });
+        }
+
+        document.querySelectorAll(".ctl-btn[data-action]").forEach(btn => {
+            bindPress(btn, btn.getAttribute("data-action"));
+        });
+
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const loadingSubtext = document.getElementById('loadingSubtext');
+
+        function showLoading(text) {
+            loadingSubtext.innerText = text;
+            loadingOverlay.classList.add('active');
+        }
+
+        function hideLoading() {
+            loadingOverlay.classList.remove('active');
+        }
+
+        document.getElementById('connectBtn').addEventListener('click', async () => {
+            if (bleDevice && bleDevice.gatt.connected) {
+                bleDevice.gatt.disconnect();
+                return;
+            }
+
+            try {
+                showLoading("Mencari Micro:bit...");
+                sysLog("Memulai pencarian Bluetooth...");
+
+                bleDevice = await navigator.bluetooth.requestDevice({
+                    filters: [{ namePrefix: "BBC micro:bit" }],
+                    optionalServices: [UART_SERVICE_UUID]
+                });
+
+                showLoading(`Menghubungkan ke "${bleDevice.name}"...`);
+                sysLog(`Connect bluetooth: "${bleDevice.name}"`);
+                bleDevice.addEventListener('gattserverdisconnected', onDisconnect);
+
+                const server = await bleDevice.gatt.connect();
+                const service = await server.getPrimaryService(UART_SERVICE_UUID);
+
+                const rxChar = await service.getCharacteristic(RX_UUID);
+                await rxChar.startNotifications();
+                rxChar.addEventListener('characteristicvaluechanged', (e) => {
+                    const val = new TextDecoder().decode(e.target.value).trim();
+                    if (val) {
+                        sysLog(`RX <- ${val}`, 'rx');
+                        let p = val.split(':');
+                        if (p.length === 2) {
+                            if (p[0].toLowerCase() === 'suhu') {
+                                document.getElementById('val-suhu').innerText = p[1] + ' °C';
+                                chartSuhu.data.labels.push('');
+                                chartSuhu.data.datasets[0].data.push(parseFloat(p[1]));
+                                if (chartSuhu.data.labels.length > 20) {
+                                    chartSuhu.data.labels.shift();
+                                    chartSuhu.data.datasets[0].data.shift();
+                                }
+                                chartSuhu.update();
+                            }
+                            if (p[0].toLowerCase() === 'kelembaban') {
+                                document.getElementById('val-kelembaban').innerText = p[1] + ' %';
+                                chartKelembaban.data.labels.push('');
+                                chartKelembaban.data.datasets[0].data.push(parseFloat(p[1]));
+                                if (chartKelembaban.data.labels.length > 20) {
+                                    chartKelembaban.data.labels.shift();
+                                    chartKelembaban.data.datasets[0].data.shift();
+                                }
+                                chartKelembaban.update();
+                            }
+                        }
+                    }
+                });
+
+                txCharacteristic = await service.getCharacteristic(TX_UUID);
+                sysLog("Berhasil terhubung sepenuhnya!");
+                updateStatusUI(true);
+                hideLoading();
+
+            } catch (err) {
+                sysLog(`Koneksi Gagal: ${err.message}`, 'err');
+                hideLoading();
+            }
+        });
+
+        function onDisconnect() {
+            sysLog("Bluetooth Terputus", 'err');
+            txCharacteristic = null;
+            updateStatusUI(false);
+        }
+
+        function updateStatusUI(isConnected = !!txCharacteristic) {
+            const lang = document.getElementById('selLang').value;
+            const btn = document.getElementById('connectBtn');
+            const dot = document.getElementById('statusDot');
+            const txt = document.getElementById('statusText');
+
+            if (isConnected) {
+                btn.innerText = dict[lang]?.btn_disconnect || "Disconnect";
+                btn.className = "btn-connect btn-disconnect";
+                dot.classList.add('connected');
+                txt.innerText = dict[lang]?.connected || "Connected";
+            } else {
+                btn.innerText = dict[lang]?.btn_connect || "Connect Bluetooth";
+                btn.className = "btn-connect";
+                dot.classList.remove('connected');
+                txt.innerText = dict[lang]?.disconnected || "Disconnected";
+            }
+        }
+    </script>
+</body>
+</html>
