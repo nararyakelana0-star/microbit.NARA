@@ -700,6 +700,74 @@ main{flex:1;min-width:0;padding:26px 36px 90px;max-width:1200px;width:100%;margi
 .bar>i{display:block;height:100%;border-radius:99px;background:var(--brand);width:0;transition:width .5s var(--ease-out)}
 
 /* ============================================================
+   ROBOT COMMAND & PROTOCOL CONFIGURATION
+   ============================================================ */
+.robot-cfg-box{
+  background:var(--surface-2);border:1.5px solid var(--line);border-radius:var(--radius-sm);
+  padding:12px 14px;margin-bottom:18px;transition:border-color .2s var(--ease);
+}
+.robot-cfg-header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.robot-cfg-icon{font-size:22px;line-height:1}
+.cfg-select{
+  background:var(--surface);border:1.5px solid var(--line);border-radius:8px;
+  color:var(--txt);font-size:12.5px;font-weight:650;padding:6px 12px;
+  cursor:pointer;outline:none;transition:all .18s var(--ease);
+}
+.cfg-select:hover,.cfg-select:focus{border-color:var(--brand)}
+.btn-xs{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:8px;
+  padding:6px 12px;font-size:11.5px;font-weight:650;color:var(--txt-2);
+  cursor:pointer;transition:all .18s var(--ease);
+}
+.btn-xs:hover{border-color:var(--brand-line);color:var(--brand);background:var(--surface-3)}
+.custom-cmd-panel{
+  margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
+}
+.custom-cmd-grid{
+  display:grid;grid-template-columns:repeat(5, 1fr);gap:10px;margin-bottom:10px;
+}
+@media (max-width: 768px){
+  .custom-cmd-grid{grid-template-columns:repeat(2, 1fr)}
+}
+.cmd-field{display:flex;flex-direction:column;gap:4px}
+.cmd-field label{font-size:11px;font-weight:700;color:var(--txt-3);text-transform:uppercase;letter-spacing:.03em}
+.cmd-field input{
+  background:var(--surface);border:1.5px solid var(--line);border-radius:7px;
+  padding:7px 10px;font-size:12.5px;font-family:var(--fm);color:var(--brand);font-weight:750;
+  outline:none;transition:border-color .18s var(--ease);
+}
+.cmd-field input:focus{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-line)}
+.custom-cmd-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;
+}
+#btnSaveCustomCmd{
+  background:var(--brand);color:#fff;border:none;
+  box-shadow:0 4px 14px rgba(13,128,242,.35);
+  font-weight:700;letter-spacing:.01em;cursor:pointer;
+  transition:all .18s var(--ease);
+}
+#btnSaveCustomCmd:hover{
+  background:var(--brand-600);box-shadow:0 6px 18px rgba(13,128,242,.45);
+  transform:translateY(-1px);
+}
+#btnSaveCustomCmd:active{transform:translateY(0)}
+.cmd-summary-bar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;
+  font-size:11.5px;color:var(--txt-3);font-weight:600;
+}
+.cmd-chip{
+  background:var(--surface);border:1px solid var(--line);border-radius:6px;
+  padding:3px 8px;font-size:11.5px;color:var(--txt-2);font-family:var(--fm);
+}
+.cmd-chip b{color:var(--brand);font-weight:750}
+.cmd-chip.hl{border-color:var(--brand-line);background:var(--brand-soft)}
+.cmd-chip.hl b{color:var(--brand)}
+
+/* ============================================================
    D-PAD  (gamepad style)
    ============================================================ */
 .pad-layout{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
@@ -2151,6 +2219,79 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
           <h3 data-i18n="c_dpad">Kontrol Arah</h3>
           <span class="sub" id="lastCmd">—</span>
         </div>
+        <!-- Robot Protocol & Command Mapping Configurator -->
+        <div class="robot-cfg-box">
+          <div class="robot-cfg-header">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="robot-cfg-icon">🤖</span>
+              <div>
+                <label for="robotPresetSel" style="font-size:12.5px;font-weight:750;color:var(--txt);display:block">Format Perintah / Profil Robot</label>
+                <div style="font-size:11px;color:var(--txt-3)">Menentukan kata/string UART yang dikirim ke micro:bit Tiny:bit</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <select id="robotPresetSel" class="cfg-select">
+                <option value="tinybit" selected>🤖 Yahboom Tiny:bit (up / back)</option>
+                <option value="standard">🎮 Standar Web (up / down)</option>
+                <option value="fwd_bwd">🏎️ Forward / Backward (forward / backward)</option>
+                <option value="indo">🇮🇩 Bahasa Indonesia (maju / mundur)</option>
+                <option value="single">🔤 Single-Char (F / B / L / R / S)</option>
+                <option value="yahboom">📡 Yahboom Mbit ($1,0,0,0#)</option>
+                <option value="custom">🛠️ Kustom (Input Manual)</option>
+              </select>
+              <button id="toggleCustomCmdBtn" type="button" class="btn-xs" title="Sesuaikan teks perintah">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span>Edit Kata Perintah</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Custom Command Editor -->
+          <div id="customCmdPanel" class="custom-cmd-panel hide">
+            <div class="custom-cmd-grid">
+              <div class="cmd-field">
+                <label>Maju (Up)</label>
+                <input type="text" id="cmdValUp" value="up" placeholder="up">
+              </div>
+              <div class="cmd-field">
+                <label>Mundur (Down)</label>
+                <input type="text" id="cmdValDown" value="back" placeholder="back">
+              </div>
+              <div class="cmd-field">
+                <label>Kiri (Left)</label>
+                <input type="text" id="cmdValLeft" value="left" placeholder="left">
+              </div>
+              <div class="cmd-field">
+                <label>Kanan (Right)</label>
+                <input type="text" id="cmdValRight" value="right" placeholder="right">
+              </div>
+              <div class="cmd-field">
+                <label>Berhenti (Stop)</label>
+                <input type="text" id="cmdValStop" value="stop" placeholder="stop">
+              </div>
+            </div>
+            <div class="custom-cmd-footer">
+              <div style="font-size:11.5px;color:var(--txt-3);line-height:1.4">
+                💡 <b>Catatan Tiny:bit:</b> Pada MakeCode blok mundur menggunakan kata <code>back</code> (bukan <code>down</code>). Pastikan kata di atas cocok dengan blok <code>if data == &quot;...&quot;</code> di micro:bit Anda.
+              </div>
+              <button id="btnSaveCustomCmd" type="button" class="btn btn-primary btn-sm" style="font-weight:700;gap:6px">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <span>Simpan Perintah</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Mapping Summary Bar -->
+          <div class="cmd-summary-bar">
+            <span>Perintah Aktif:</span>
+            <span class="cmd-chip">▲ Maju: <b id="sumUp">up</b></span>
+            <span class="cmd-chip hl">▼ Mundur: <b id="sumDown">back</b></span>
+            <span class="cmd-chip">◀ Kiri: <b id="sumLeft">left</b></span>
+            <span class="cmd-chip">▶ Kanan: <b id="sumRight">right</b></span>
+            <span class="cmd-chip">⏹ Stop: <b id="sumStop">stop</b></span>
+          </div>
+        </div>
+
         <div class="pad-layout">
           <div class="dpad-wrap">
             <div class="dpad" id="dpad">
@@ -2449,7 +2590,7 @@ html[data-skin="meme"] .metric b{-webkit-text-stroke:1.5px #000}
 
         <div class="pfp-meta">
           <h4 id="pfpDisplayName">Pengguna ICONNECT</h4>
-          <p id="pfpDisplayEmail"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="86e7edf3e8c6efe5e9e8e8e3e5f2a8eae9e5e7ea">[email&#160;protected]</a></p>
+          <p id="pfpDisplayEmail"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="e6878d9388a68f85898888838592c88a8985878a">[email&#160;protected]</a></p>
           <div class="pfp-actions">
             <button type="button" class="btn btn-ghost btn-sm" id="pfpTriggerBtn">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -3825,9 +3966,132 @@ const DIRS = ["up","down","left","right"];
 /* every active input source -> direction  ("p:3" = pointer id 3, "k:w" = key w).
    Tracking sources (not just directions) keeps multi-touch and overlapping
    key presses correct: letting go of one input must not cancel the others. */
+/* ============================================================
+   ROBOT COMMAND & PROTOCOL ENGINE
+   Presets: Yahboom Tiny:bit (up / back), Standard (up / down),
+   Forward/Backward, Indo (maju / mundur), Single-char, Yahboom Hex, Custom.
+   ============================================================ */
+const ROBOT_PRESETS = {
+  tinybit: {
+    label: "Tiny:bit (up / back)",
+    up: "up", down: "back", left: "left", right: "right", stop: "stop"
+  },
+  standard: {
+    label: "Standar (up / down)",
+    up: "up", down: "down", left: "left", right: "right", stop: "stop"
+  },
+  fwd_bwd: {
+    label: "Forward / Backward",
+    up: "forward", down: "backward", left: "left", right: "right", stop: "stop"
+  },
+  indo: {
+    label: "Bahasa Indonesia",
+    up: "maju", down: "mundur", left: "kiri", right: "kanan", stop: "stop"
+  },
+  single: {
+    label: "Single-char (F / B / L / R / S)",
+    up: "F", down: "B", left: "L", right: "R", stop: "S"
+  },
+  yahboom: {
+    label: "Yahboom Mbit ($1..#)",
+    up: "$1,0,0,0#", down: "$2,0,0,0#", left: "$3,0,0,0#", right: "$4,0,0,0#", stop: "$0,0,0,0#"
+  },
+  custom: {
+    label: "Kustom",
+    up: "up", down: "back", left: "left", right: "right", stop: "stop"
+  }
+};
+
+let robotConfig = (function loadRobotConfig(){
+  try {
+    const raw = localStorage.getItem("iconnect_robot_cfg");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return Object.assign({}, ROBOT_PRESETS.tinybit, parsed);
+    }
+  } catch(_){}
+  return Object.assign({preset: "tinybit"}, ROBOT_PRESETS.tinybit);
+})();
+
+function saveRobotConfig(){
+  try {
+    localStorage.setItem("iconnect_robot_cfg", JSON.stringify(robotConfig));
+  } catch(_){}
+  paintRobotConfig();
+}
+
+function getRobotCmd(dir){
+  if (!dir) return "stop";
+  return robotConfig[dir] || ROBOT_PRESETS.tinybit[dir] || dir;
+}
+
+function paintRobotConfig(){
+  const sel = $("#robotPresetSel");
+  if (sel) sel.value = robotConfig.preset || "tinybit";
+  
+  const inUp = $("#cmdValUp"), inDown = $("#cmdValDown"),
+        inLeft = $("#cmdValLeft"), inRight = $("#cmdValRight"), inStop = $("#cmdValStop");
+  if (inUp) inUp.value = robotConfig.up || "up";
+  if (inDown) inDown.value = robotConfig.down || "back";
+  if (inLeft) inLeft.value = robotConfig.left || "left";
+  if (inRight) inRight.value = robotConfig.right || "right";
+  if (inStop) inStop.value = robotConfig.stop || "stop";
+
+  if ($("#sumUp")) $("#sumUp").textContent = robotConfig.up || "up";
+  if ($("#sumDown")) $("#sumDown").textContent = robotConfig.down || "back";
+  if ($("#sumLeft")) $("#sumLeft").textContent = robotConfig.left || "left";
+  if ($("#sumRight")) $("#sumRight").textContent = robotConfig.right || "right";
+  if ($("#sumStop")) $("#sumStop").textContent = robotConfig.stop || "stop";
+}
+
+// Wire robot preset select and custom inputs
+(function initRobotConfigEvents(){
+  const sel = $("#robotPresetSel");
+  if (sel) {
+    sel.onchange = () => {
+      const val = sel.value;
+      robotConfig.preset = val;
+      if (ROBOT_PRESETS[val]) {
+        robotConfig.up = ROBOT_PRESETS[val].up;
+        robotConfig.down = ROBOT_PRESETS[val].down;
+        robotConfig.left = ROBOT_PRESETS[val].left;
+        robotConfig.right = ROBOT_PRESETS[val].right;
+        robotConfig.stop = ROBOT_PRESETS[val].stop;
+      }
+      saveRobotConfig();
+      toast("Profil robot: " + (ROBOT_PRESETS[val]?.label || val), "ok");
+      sfx("tab");
+    };
+  }
+
+  const toggleBtn = $("#toggleCustomCmdBtn");
+  const panel = $("#customCmdPanel");
+  if (toggleBtn && panel) {
+    toggleBtn.onclick = () => {
+      panel.classList.toggle("hide");
+      sfx("tab");
+    };
+  }
+
+  const btnSave = $("#btnSaveCustomCmd");
+  if (btnSave) {
+    btnSave.onclick = () => {
+      robotConfig.preset = "custom";
+      robotConfig.up = ($("#cmdValUp")?.value || "up").trim();
+      robotConfig.down = ($("#cmdValDown")?.value || "back").trim();
+      robotConfig.left = ($("#cmdValLeft")?.value || "left").trim();
+      robotConfig.right = ($("#cmdValRight")?.value || "right").trim();
+      robotConfig.stop = ($("#cmdValStop")?.value || "stop").trim();
+      saveRobotConfig();
+      toast("Perintah kustom berhasil disimpan!", "ok");
+      sfx("ok");
+    };
+  }
+})();
+
 const holdSrc = new Map();
 const holdSet = new Set();          // directions currently held (derived, ordered)
-let driveCmd  = "stop";             // last command actually transmitted
+let driveCmd  = "stop";             // last direction key ("up", "down", "left", "right", "stop")
 let repeatTimer = null;             // re-sends the active direction (keep-alive)
 let stopBeatTimer = null;           // re-sends STOP while idle (safety heartbeat)
 
@@ -3840,27 +4104,30 @@ function paintDrive(){
   const pad   = $("#dpad");
   const core  = $("#padCore");
   const badge = $("#padBadge");
+  const sentString = getRobotCmd(driveCmd);
+
   if (pad){ pad.classList.toggle("live", running); pad.classList.toggle("stopping", !running); }
   if (core){
     core.classList.toggle("live", running);
     core.classList.toggle("beat", !running);
     $("#padCoreTxt").textContent = running ? driveCmd.toUpperCase() : "STOP";
-    $("#padCoreSub").textContent = running ? T("pad_run") : T("pad_idle");
+    $("#padCoreSub").textContent = running ? sentString : T("pad_idle");
   }
   if (badge){
     badge.classList.toggle("run", running);
     badge.classList.toggle("stop", !running);
-    $("#padBadgeTxt").textContent = running ? driveCmd.toUpperCase() : "STOP";
+    $("#padBadgeTxt").textContent = running ? (driveCmd.toUpperCase() + " (" + sentString + ")") : ("STOP (" + sentString + ")");
   }
   $$(".pad[data-act]").forEach(p => p.classList.toggle("hit", holdSet.has(p.dataset.act)));
-  $("#lastCmd").textContent = driveCmd.toUpperCase();
+  $("#lastCmd").textContent = running ? (driveCmd.toUpperCase() + " → " + sentString) : "STOP";
 }
 
-/* Send a drive command, but never spam the same one twice in a row. */
+/* Send a drive command, mapped through robotConfig */
 function setDrive(cmd, {force = false} = {}){
   if (cmd === driveCmd && !force) return;
   driveCmd = cmd;
-  send(cmd);
+  const payload = getRobotCmd(cmd);
+  send(payload);
   paintDrive();
 }
 
@@ -3879,11 +4146,11 @@ function syncDrive(){
     let beats = STOP_BEATS;
     stopBeatTimer = setInterval(() => {
       if (holdSet.size || --beats < 0){ clearInterval(stopBeatTimer); stopBeatTimer = null; return; }
-      send("stop", {auto:true});
+      send(getRobotCmd("stop"), {auto:true});
     }, STOP_BEAT_MS);
   } else {
     repeatTimer = setInterval(() => {
-      if (holdSet.size) send(driveCmd, {auto:true});
+      if (holdSet.size) send(getRobotCmd(driveCmd), {auto:true});
     }, DRIVE_REPEAT_MS);
   }
   paintDrive();
@@ -5179,6 +5446,7 @@ AUTH.init();
 
 // Initialize Dashboard with Mode "all" active
 setMode("all");
+paintRobotConfig();
 log("ICONNECT v2.2 ready");
 if (!navigator.bluetooth) log("Web Bluetooth not supported in this browser", "err");
 
@@ -5231,5 +5499,5 @@ if (!navigator.bluetooth) log("Web Bluetooth not supported in this browser", "er
   el.addEventListener("click", () => { SFX.unlock(); sfx("boot"); finish(); });
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a307af55fa0caa34',t:'MTc4NzYzMDM3NQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a352af4b7b231333',t:'MTc4ODQxNjgwNQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a307af55fa0caa34',t:'MTc4NzYzMDM3NQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a3b3d10078e5aa34',t:'MTc4OTQzNTMwNQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
